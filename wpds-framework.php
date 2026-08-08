@@ -57,3 +57,26 @@ function wpds_boot() {
 	$registry->boot();
 }
 add_action( 'init', 'wpds_boot' );
+
+/**
+ * Enqueue the compiled editor bundle (build/index.js) — the ONE script that registers
+ * every WPDS component's editor UI. No per-block React is shipped to the frontend.
+ */
+function wpds_enqueue_editor() {
+	$asset_file = WPDS_DIR . 'build/index.asset.php';
+	if ( ! file_exists( $asset_file ) ) {
+		return;
+	}
+	$asset = include $asset_file;
+	wp_enqueue_script(
+		'wpds-editor',
+		WPDS_URL . 'build/index.js',
+		$asset['dependencies'],
+		$asset['version'],
+		true
+	);
+	if ( function_exists( 'wp_set_script_translations' ) ) {
+		wp_set_script_translations( 'wpds-editor', 'wpds' );
+	}
+}
+add_action( 'enqueue_block_editor_assets', 'wpds_enqueue_editor' );

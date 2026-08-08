@@ -23,9 +23,6 @@ class Registry {
 	/** @var array List of pending component directories. */
 	protected $dirs = array();
 
-	/** @var array Compiled variant CSS, keyed by component name. */
-	protected $variant_css = array();
-
 	public function __construct( Component_API $api, Variant_System $variants ) {
 		$this->api      = $api;
 		$this->variants = $variants;
@@ -67,8 +64,6 @@ class Registry {
 		foreach ( $this->dirs as $dir ) {
 			$this->register_one( $dir );
 		}
-		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_variant_css' ) );
-		add_action( 'enqueue_block_assets', array( $this, 'enqueue_variant_css' ) );
 	}
 
 	/**
@@ -85,8 +80,8 @@ class Registry {
 		$slug = str_replace( 'wpds/', '', $name );
 		$base = 'wpds-' . $slug;
 
-		// Compile variant CSS once; enqueued on the front end / editor.
-		$this->variant_css[ $name ] = $this->variants->compile( $dir, '.' . $base );
+		// Compile this component's variant CSS once (attached per-block below).
+		$variant_css = $this->variants->compile( $dir, '.' . $base );
 
 		$args = array(
 			'attributes' => $this->api->compile_attributes( $manifest ),
@@ -117,24 +112,18 @@ class Registry {
 
 		// Prefer a real (generated, committed) block.json when present; else register by name.
 		if ( file_exists( "$dir/block.json" ) ) {
-			register_block_type( $dir, $args );
+			$block_type = register_block_type( $dir, $args );
 		} else {
-			register_block_type( $name, $args );
+			$block_type = register_block_type( $name, $args );
 		}
-	}
 
-	/**
-	 * Emit compiled variant CSS for all registered components.
-	 */
-	public function enqueue_variant_css() {
-		$css = implode( '', array_filter( $this->variant_css ) );
-		if ( '' === $css ) {
-			return;
+		// ON-DEMAND CSS: attach this component's variant CSS to the block's OWN style
+		// handle (registered from block.json "style"). WordPress enqueues that handle
+		// only when the block is present on the page, so a page using 3 components loads
+		// CSS for 3 components — never 50. component.css itself is likewise per-block.
+		if ( $variant_css && $block_type instanceof \WP_Block_Type && ! empty( $block_type->style_handles ) ) {
+			$handle = $block_type->style_handles[0];
+			wp_add_inline_style( $handle, $variant_css );
 		}
-		if ( ! wp_style_is( 'wpds-tokens', 'registered' ) ) {
-			wp_register_style( 'wpds-tokens', false );
-			wp_enqueue_style( 'wpds-tokens' );
-		}
-		wp_add_inline_style( 'wpds-tokens', $css );
 	}
 }

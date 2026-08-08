@@ -24,7 +24,6 @@
     "color": false,
     "typography": false
   },
-  "editorScript": "file:./edit.js",
   "style": "file:./component.css",
   "render": "file:./render.php"
 }

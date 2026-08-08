@@ -1,0 +1,35 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/button",
+  "title": "Button",
+  "category": "wpds-cards",
+  "description": "A token-driven button. Static block: markup is saved as class names + content; design comes from tokens.",
+  "textdomain": "wpds",
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": "Button"
+    },
+    "url": {
+      "type": "string",
+      "default": "#"
+    },
+    "variant": {
+      "type": "string",
+      "default": "primary"
+    },
+    "size": {
+      "type": "string",
+      "default": "md"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "spacing": false,
+    "color": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

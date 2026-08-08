@@ -186,10 +186,18 @@ friendliness.
 |---------------|---------|-----|
 | Button        | **static**  | Pure presentational; markup is stable; design 100% via tokens. |
 | Card          | **static**  | Container + slots; no server data; markup stable. |
-| Service Card  | **dynamic** | We expect its internal structure/variants to evolve, and icon handling + optional derived bits benefit from server render; it's the showcase for "change once, propagate to old posts without re-saving." |
+| Service Card  | **dynamic** | **Concrete requirement:** its icon is stored as a *name* (`"code"`) and resolved to inline SVG at render time from a central, filterable icon registry (`WPDS\Icons` / `wpds/icons` filter). The post never stores the SVG — only the name — so the icon set can be corrected, restyled, or a whole icon pack swapped and **every existing card updates without editing or re-saving any post.** A static block would freeze whatever SVG existed at save time; block deprecations can migrate an *attribute schema*, but they cannot re-derive markup from a live server-side registry on each view. |
 
-This gives us **both** paths in the proof-of-concept, and documents exactly when to pick
-which. If a static component's markup schema later needs to change, Gutenberg block
+> **Why not just use deprecations for Service Card?** Deprecations migrate a block's
+> *saved attributes* when the schema changes — a one-time, save-time transform. They do
+> **not** give you *render-time derivation from live server state*. The Service Card's
+> icon (name → current SVG from a filterable registry) is exactly render-time derivation:
+> the output must reflect the *current* registry on every page view, for posts saved long
+> ago, with no re-save. That is the specific capability that makes it dynamic. "Structure
+> may evolve" alone would **not** justify dynamic — deprecations would cover that.
+
+This gives us **both** render paths in the proof-of-concept, and documents exactly when to
+pick which. If a *static* component's markup schema later needs to change, Gutenberg block
 **deprecations** migrate old saved content — covered in §9.
 
 > Note: static components can also be *hardened* against markup drift by keeping their
@@ -403,6 +411,35 @@ Interactivity islands. No React on the frontend.
 
 Baseline techniques that are "free" and stay in v1: per-block asset enqueue, one cached
 `tokens.css`, semantic minimal markup, no `!important`.
+
+### 11.1 CSS loading strategy (accurate current behaviour)
+```
+Page contains: Hero + Service Card + CTA
+        ↓
+Load ONLY: tokens.css (shared, tiny)  +  service-card CSS + its variant CSS
+           + hero CSS + its variants  +  cta CSS + its variants
+        ↓
+A page using 3 components loads CSS for 3 components — never 50.
+```
+- **`tokens.css`** — the shared design-token layer. One small file, loaded once site-wide,
+  hard-cached. This is intentionally global (it is the design system's vocabulary).
+- **Component CSS** — each component's `component.css` is registered via its `block.json`
+  `style` field. WordPress enqueues a block's `style` **only when that block is present on
+  the page** (core's per-block style loading). So component CSS is on-demand.
+- **Variant CSS** — compiled by the Variant System and attached with `wp_add_inline_style()`
+  to **that component's own block style handle** (`$block_type->style_handles[0]`). It
+  therefore rides along with the component's on-demand style and loads **only when the
+  component is on the page** — not globally.
+
+> **Corrected in v0.2.0:** an earlier build enqueued all variant CSS on one global handle.
+> That is fixed — variant CSS is now per-block/on-demand as described above.
+
+**Roadmap (later performance milestone), tracked, not blocking:**
+- Critical-CSS inlining for above-the-fold components.
+- Optional single concatenated+cached bundle for sites that prefer one request over many
+  small per-block files (HTTP/1.1 hosts).
+- Purge/tree-shake unused variant classes per page.
+- Fragment/object caching for expensive dynamic components — only if §11 benchmarks warrant.
 
 ---
 

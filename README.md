@@ -15,10 +15,21 @@ propagates to every instance on every page.
 - 🚫 No Kadence (or any theme) dependency
 
 ## Status
-**v0.1.0 — architecture draft.** See [`ARCHITECTURE.md`](ARCHITECTURE.md) for the full
-specification (system architecture, token model, component API, variants, registry,
-Gutenberg/React-vs-PHP boundaries, dynamic-block trade-offs, versioning/migration,
-security & accessibility, performance, folder structure, open-source setup).
+**v0.2.0 — core skeleton + first components + Architectural Proof #1.**
+
+- Full spec: [`ARCHITECTURE.md`](ARCHITECTURE.md) (v0.2.0 — dynamic-vs-static decision
+  rule, per-instance control whitelist, `component.json → block.json` compiler,
+  Content/Structure/Design/Behavior separation, baseline-first performance).
+- Core: Token Engine, Registry, Component API, Variant System, Extension API (`src/core/`).
+- Components: **Button** (static), **Card** (static), **Service Card** (dynamic) — each with variants.
+- **Live proof:** open `demo/index.html` — 3 Service Cards, change one global token,
+  all update, content unchanged. Screenshots in [`demo/`](demo/).
+- Cascade/precedence across two themes with no `!important`: [`docs/CASCADE-TEST.md`](docs/CASCADE-TEST.md).
+
+### Try the token propagation
+Move the sliders in `demo/index.html`: change `--wpds-radius-card` once and all three
+cards update; the titles/descriptions/buttons never change. That's the framework's core
+guarantee — design is global, content is per-instance.
 
 ## License
 GPL-2.0-or-later.

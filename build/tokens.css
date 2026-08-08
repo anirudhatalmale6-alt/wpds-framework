@@ -1,0 +1,62 @@
+/* WPDS design tokens — GENERATED from tokens/tokens.json. Do not edit by hand. */
+/* Level 1: framework defaults. Themes/Global Styles override at Level 2. */
+:root {
+  /* --- primitives --- */
+  --wpds-color-white: #ffffff;
+  --wpds-color-black: #0b0f19;
+  --wpds-color-gray-50: #f8fafc;
+  --wpds-color-gray-100: #f1f5f9;
+  --wpds-color-gray-200: #e2e8f0;
+  --wpds-color-gray-300: #cbd5e1;
+  --wpds-color-gray-500: #64748b;
+  --wpds-color-gray-700: #334155;
+  --wpds-color-gray-900: #0f172a;
+  --wpds-color-blue-500: #3b82f6;
+  --wpds-color-blue-600: #2563eb;
+  --wpds-color-blue-700: #1d4ed8;
+  --wpds-space-1: 0.25rem;
+  --wpds-space-2: 0.5rem;
+  --wpds-space-3: 0.75rem;
+  --wpds-space-4: 1rem;
+  --wpds-space-5: 1.5rem;
+  --wpds-space-6: 2rem;
+  --wpds-space-7: 3rem;
+  --wpds-radius-0: 0px;
+  --wpds-radius-1: 4px;
+  --wpds-radius-2: 8px;
+  --wpds-radius-3: 12px;
+  --wpds-radius-4: 16px;
+  --wpds-radius-5: 24px;
+  --wpds-radius-full: 9999px;
+  --wpds-shadow-0: none;
+  --wpds-shadow-1: 0 1px 2px rgba(2,6,23,0.06);
+  --wpds-shadow-2: 0 4px 12px rgba(2,6,23,0.08);
+  --wpds-shadow-3: 0 12px 28px rgba(2,6,23,0.14);
+  --wpds-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --wpds-size-text-sm: 0.875rem;
+  --wpds-size-text-md: 1rem;
+  --wpds-size-text-lg: 1.25rem;
+  --wpds-size-text-xl: 1.5rem;
+  --wpds-size-icon: 2.5rem;
+  /* --- semantic (what components consume) --- */
+  --wpds-color-primary: var(--wp--preset--color--primary, var(--wpds-color-blue-600));
+  --wpds-color-primary-hover: var(--wp--preset--color--primary, var(--wpds-color-blue-700));
+  --wpds-color-on-primary: var(--wpds-color-white);
+  --wpds-color-surface: var(--wp--preset--color--base, var(--wpds-color-white));
+  --wpds-color-text: var(--wp--preset--color--contrast, var(--wpds-color-gray-900));
+  --wpds-color-muted: var(--wpds-color-gray-500);
+  --wpds-color-border: var(--wpds-color-gray-200);
+  --wpds-font-heading: var(--wpds-font-sans);
+  --wpds-font-body: var(--wpds-font-sans);
+  --wpds-radius-card: var(--wpds-radius-3);
+  --wpds-radius-button: var(--wpds-radius-2);
+  --wpds-space-card: var(--wpds-space-5);
+  --wpds-space-button-x: var(--wpds-space-5);
+  --wpds-space-button-y: var(--wpds-space-3);
+  --wpds-space-stack: var(--wpds-space-3);
+  --wpds-shadow-card: var(--wpds-shadow-2);
+  --wpds-shadow-card-hover: var(--wpds-shadow-3);
+  --wpds-icon-size: var(--wpds-size-icon);
+  --wpds-text-title: var(--wpds-size-text-lg);
+  --wpds-text-body: var(--wpds-size-text-md);
+}

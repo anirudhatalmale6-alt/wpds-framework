@@ -1,31 +1,55 @@
 # WPDS — WordPress Design System Framework
-## Architecture Specification v0.1.0 (Draft for review)
+## Architecture Specification v0.2.0
 
 A component framework and design-token system for native Gutenberg. WPDS lets
 developers author reusable, token-driven components (Button, Card, Service Card,
 Hero, CTA, …) where **content is per-instance** and **design is per-component**,
-so a single design change propagates to every instance on every page.
+so a single design-token change propagates to every instance on every page.
 
-This document is the agreed contract before any component code is written. Nothing
-here depends on Kadence or any specific theme.
+No dependency on Kadence or any specific theme.
+
+> **v0.2.0 changelog (review clarifications from Srinivas):**
+> 1. Dynamic rendering is **no longer mandatory** — added an explicit dynamic-vs-static
+>    decision rule (§3). Token propagation works for static components too.
+> 2. Per-instance controls are now an **explicit whitelist** — resolved the
+>    `supports.spacing.margin` contradiction (§4).
+> 3. Documented the exact **component.json → compiler → block.json → WP** relationship (§5).
+> 4. Added a **two-theme cascade/precedence test plan** proving no `!important` (§2.4, §15).
+> 5. Caching: **baseline-and-benchmark first**, no fragment cache in v1 unless measured (§11).
+> 6. Added the **Content / Structure / Design / Behavior** four-category separation as a
+>    core principle, documented per component (§0.1, §4).
 
 ---
 
 ## 0. Design Principles (the non-negotiables)
 
-1. **Separation of content and design.** A block stores only content/data as
-   attributes. All visual design lives in the component (CSS consuming tokens) and
-   is resolved at render time.
-2. **Dynamic rendering.** Components are server-rendered dynamic blocks. Markup is
-   regenerated on every render, so design changes are never "frozen" into old posts.
-3. **Tokens are the only source of design values.** Component CSS references
-   custom properties; raw values (`16px`, `#0d6efd`) never appear in component CSS.
-4. **Native first.** We use WordPress/Gutenberg APIs (block.json, theme.json,
-   Global Styles, Block Bindings, Interactivity API) rather than reinventing them.
-5. **Framework, not a block pack.** A registry + component API + extension API let
+1. **Separation of content and design.** A component stores content/data as
+   attributes; visual design lives in the component (CSS consuming tokens) and is
+   resolved from the current token system.
+2. **Tokens are the only source of design values.** Component CSS references
+   semantic custom properties; raw values (`16px`, `#0d6efd`) never appear in it.
+   This is what makes a global redesign a one-line change — and it is **independent
+   of whether a component is dynamic or static.**
+3. **Native first.** We use WordPress/Gutenberg APIs (block.json, theme.json,
+   Global Styles, Interactivity API) rather than reinventing them.
+4. **Framework, not a block pack.** A registry + component API + extension API let
    third parties add components without editing core.
-6. **Open source from commit #1.** GPL-2.0-or-later, SemVer, docs, tests, CI,
-   coding standards, contribution guide.
+5. **Open source from commit #1.** GPL-2.0-or-later, SemVer, docs, tests, CI.
+
+### 0.1 The Four-Category Separation (core principle)
+
+Every component's public surface is classified into exactly four categories. This is
+documented for every component and enforced by the component manifest.
+
+```
+CONTENT     what the author types      per-instance      title, description, icon, button
+STRUCTURE   design-safe arrangement    per-instance      variant, layout, alignment
+DESIGN      visual values (tokens)     global*           radius, shadow, color, type, spacing
+BEHAVIOR    interaction                component-defined hover, focus, motion, JS islands
+```
+\* DESIGN is global by default (per-component / per-variant). Per-instance design is a
+controlled, explicit opt-in only (see §4). CONTENT and STRUCTURE are freely editable
+per instance; DESIGN and BEHAVIOR are not, unless a component explicitly opts in.
 
 ---
 
@@ -43,29 +67,29 @@ here depends on Kadence or any specific theme.
 │  Token   │  │  Component   │  │ Component │  │ Variant  │  │ Pattern  │  │  Extension   │
 │  Engine  │  │  Registry    │  │   API     │  │  System  │  │ Library  │  │     API      │
 └────┬─────┘  └──────┬───────┘  └─────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬───────┘
-     │               │                │             │             │               │
-     │ emits         │ discovers &    │ contract    │ classes +   │ composes      │ hooks/
-     │ CSS vars      │ registers      │ each        │ token       │ components    │ filters for
-     │ (cascade)     │ components     │ component   │ overrides   │ into sections │ 3rd parties
+     │ emits         │ discovers,     │ compiles    │ classes +   │ composes      │ hooks/
+     │ CSS-var        │ compiles &     │ manifest ->  │ token        │ components     │ filters for
+     │ cascade        │ registers      │ block.json  │ overrides   │ into sections │ 3rd parties
      ▼               ▼                ▼             ▼             ▼               ▼
         ┌───────────────────────────────────────────────────────────────────┐
         │                     Components (self-contained)                    │
         │   button/  card/  service-card/  hero/  cta/  pricing-card/ ...    │
-        │   each: block.json · edit.js (React) · render.php · component.css  │
+        │   each: component.json → block.json · edit.js · render.php / save  │
+        │                          · component.css                          │
         └───────────────────────────────────────────────────────────────────┘
                                          │
                                          ▼
                               Pages / Templates / FSE
 ```
 
-**Layered mental model** (matches your diagram):
+Layered mental model:
 
 ```
 Framework
 ├── Design Tokens      → CSS custom-property cascade (Token Engine)
-├── Component Registry → discovery + registration of components
+├── Component Registry → discovery + compile + registration
 ├── Component API      → the contract every component implements
-├── Components         → dynamic blocks (content = attributes)
+├── Components         → dynamic OR static blocks (content = attributes)
 ├── Variants           → named token/class overrides of a component
 ├── Patterns           → pre-composed sections built from components
 └── Extension API      → hooks/filters for third-party components & tokens
@@ -75,150 +99,210 @@ Framework
 
 ## 2. Design-Token Architecture (hierarchical, cascade-based)
 
-The key insight: **the CSS cascade already gives us a token hierarchy for free.**
-We layer tokens as custom properties at descending specificity/scope so each level
-can override the one above without conflicts.
+The CSS cascade *is* the token hierarchy: tokens are custom properties layered at
+descending scope so each level overrides the one above with **no `!important`**.
 
 ```
-LEVEL 1  Framework Defaults      :root  (lowest priority, shipped with WPDS)
+LEVEL 1  Framework Defaults      :root  (shipped by WPDS, lowest priority)
 LEVEL 2  Theme / Site Overrides  :root  via theme.json + Global Styles + filter
-LEVEL 3  Component Tokens        .wpds-card          (component-scoped alias tokens)
-LEVEL 4  Variant Tokens          .wpds-card--elevated (override component tokens)
-LEVEL 5  Instance Content        block attributes (content only, never design*)
+LEVEL 3  Component Tokens        .wpds-card            (component-scoped alias)
+LEVEL 4  Variant Tokens          .wpds-card--elevated  (override component token)
+LEVEL 5  Instance Content        block attributes (content/structure only — never design*)
 ```
-\* Instance-level design is deliberately NOT exposed by default (that's how you keep
-20 cards consistent). It can be *opt-in* per component via a whitelisted attribute
-that maps to a token override on that instance only — see §4.
+\* per-instance design only via an explicit whitelist (§4).
 
-### Token tiers (naming)
-We use a 2-tier token model, an industry-standard pattern:
+### 2.1 Two-tier token model
+- **Primitive tokens** — raw scales: `--wpds-color-blue-600`, `--wpds-space-4`,
+  `--wpds-radius-3`, `--wpds-shadow-2`.
+- **Semantic tokens** — intent-based, what components consume: `--wpds-color-primary`,
+  `--wpds-color-surface`, `--wpds-space-card`, `--wpds-radius-card`, `--wpds-shadow-card`.
 
-- **Primitive / global tokens** — raw scales, theme-agnostic:
-  `--wpds-color-blue-600`, `--wpds-space-4`, `--wpds-radius-3`, `--wpds-shadow-2`.
-- **Semantic / alias tokens** — intent-based, what components actually consume:
-  `--wpds-color-primary`, `--wpds-color-surface`, `--wpds-space-card`,
-  `--wpds-radius-card`, `--wpds-shadow-card`, `--wpds-font-heading`.
+Components reference **only semantic tokens**; semantic tokens reference primitives.
 
-Components reference **only semantic tokens**. Semantic tokens reference primitives.
-Changing a brand color = repoint one semantic token; changing the whole scale =
-edit primitives. This is what makes global redesign a one-line change.
+### 2.2 Worked example — card radius through every level
+```css
+/* LEVEL 1  build/tokens.css (WPDS default) */
+:root { --wpds-radius-3: 12px;
+        --wpds-radius-card: var(--wpds-radius-3); }
 
-### Source of truth & generation
-- `tokens/tokens.json` — the canonical, human-editable token definitions
-  (primitives + semantic, plus responsive values).
-- A build step (`@wpds/tokens` node script) transforms `tokens.json` into:
-  - `build/tokens.css` (the `:root` custom properties, Level 1), and
-  - a `theme.json` **fragment** for the values WordPress can own natively
-    (palette, font sizes, spacing sizes) so they appear in the editor UI.
-- At runtime the Token Engine enqueues `tokens.css` and merges any Level-2
-  overrides.
+/* LEVEL 2  site theme override (Global Styles / wpds/token_overrides filter) */
+:root { --wpds-radius-3: 16px; }        /* site bumps the whole scale */
 
-### No conflict with theme.json / Global Styles
-This is the part you were right to flag. Rules we follow:
+/* LEVEL 3  component.css (component-scoped) */
+.wpds-card { border-radius: var(--wpds-radius-card); }
 
-1. **theme.json owns what it's good at; WPDS owns the rest.** Colors, font sizes,
-   spacing presets are declared in our theme.json fragment so Gutenberg renders
-   `--wp--preset--color--…` etc. Our semantic tokens **alias** those WP presets:
+/* LEVEL 4  variants.json -> compiled class */
+.wpds-card--elevated { --wpds-radius-card: var(--wpds-radius-4); }
+```
+No component CSS ever holds a raw value. Change L1 or L2 and it flows down everywhere.
+
+### 2.3 Source of truth & generation
+- `tokens/tokens.json` — canonical, human-editable (primitives + semantic + responsive).
+- Build step → `build/tokens.css` (Level-1 `:root`) **and** a `theme.json` fragment for
+  values WordPress owns natively (palette, font sizes, spacing) so they appear in the
+  editor UI.
+- Token Engine enqueues `tokens.css` and merges Level-2 overrides.
+
+### 2.4 No conflict with theme.json / Global Styles (and how we prove it)
+Rules:
+1. **theme.json owns what it's good at; WPDS aliases it.**
    `--wpds-color-primary: var(--wp--preset--color--primary, #0d6efd);`
-   → If the active theme or the user's Global Styles change the preset, WPDS
-   inherits it automatically. If not present, our fallback applies.
-2. **We never write into the theme's theme.json.** WPDS ships its own via
-   `wp_theme_json_data_theme`/`_default` filters (merged, non-destructive) so we
-   don't clobber the theme and the theme can still override us (it's later in the
-   merge order — theme wins, exactly as a framework should behave).
-3. **Namespacing.** Every WPDS variable is `--wpds-…`; we never redefine
-   `--wp--…` vars, only read them. Zero collision surface.
-4. **Global Styles remain authoritative for end users.** A site owner tuning
-   colors in the Site Editor changes WP presets, which flow into our aliases. WPDS
-   is a consumer of Global Styles, not a competitor to it.
+   If the theme or the user's Global Styles change the preset, WPDS inherits it.
+2. **We never write the theme's theme.json.** WPDS ships its own fragment via
+   `wp_theme_json_data_theme` / `_default` (merged, non-destructive). The theme merges
+   **after** us, so the theme always wins — correct framework behavior.
+3. **Namespacing.** Every WPDS var is `--wpds-…`; we only *read* `--wp--…`. Zero collision.
+4. **Global Styles stay authoritative for end users.** WPDS consumes them.
 
-Result: framework defaults → theme.json/Global Styles → component → variant →
-(opt-in) instance, all via one cascade, no `!important`, no fighting core.
+**Proof (see §15):** a repeatable test across **two different themes** (e.g. Twenty
+Twenty-Four and Twenty Twenty-Three) showing precedence
+`Global Styles → WPDS semantic → component → variant` resolves correctly with **no
+`!important` and no specificity hacks**.
 
 ---
 
-## 3. Component Model & Lifecycle
+## 3. Dynamic vs Static Components — the decision rule (v0.2.0)
 
-Every component is a **self-contained folder**:
+Dynamic rendering is **NOT mandatory**. Token-driven design propagation works for both
+static and dynamic components, because propagation is a property of the **CSS token
+cascade**, not of the render path. (A static block's saved markup carries only class
+names + content; the design still comes from token CSS at paint time.)
 
-```
-src/components/service-card/
-├── block.json        # registration, attributes (CONTENT only), supports, api metadata
-├── edit.js           # React — editor authoring UI (content inputs, variant picker)
-├── render.php        # PHP — frontend markup (semantic, accessible, token-driven)
-├── component.css     # component styles — consumes semantic tokens ONLY
-├── component.json    # WPDS component manifest (API descriptor — see §5)
-└── variants.json     # declarative variant definitions (see §6)
-```
+**Decision rule — a component is DYNAMIC (server-rendered `render.php`) only if it needs
+one or more of:**
+- Live/derived data at render time (queries, current user, dates, counts, options).
+- Markup that must change when framework/component logic updates *without* re-saving posts
+  (e.g. a card whose internal structure we expect to evolve).
+- Server-side composition (loops over a data source, pulling from CPTs/options).
+- Output that depends on context (`$block` context, template, query loop).
 
-### Lifecycle
-```
-Author time (editor)                    Render time (frontend)
-─────────────────────                   ──────────────────────
-1. Registry registers block   ┐         5. Block parsed from post
-2. edit.js renders inputs     │ React    6. render.php called with $attributes
-3. Author fills CONTENT       │             + $block context
-4. Attributes saved to post   ┘ (only     7. Component API resolves variant → classes
-   content is serialized)                 8. Markup emitted; component.css (token-
-                                             driven) styles it; enqueued on-demand
-```
+**Otherwise it is STATIC** (`save.js` writes semantic markup + class names; design still
+flows from tokens). Static wins on raw performance (no PHP per render) and full page-cache
+friendliness.
 
-Design values are resolved in step 7–8 **every time**, from current tokens — never
-stored in the post. That is the mechanism behind "change once, propagate everywhere."
+**Applying the rule to the starter set:**
+
+| Component     | Type    | Why |
+|---------------|---------|-----|
+| Button        | **static**  | Pure presentational; markup is stable; design 100% via tokens. |
+| Card          | **static**  | Container + slots; no server data; markup stable. |
+| Service Card  | **dynamic** | We expect its internal structure/variants to evolve, and icon handling + optional derived bits benefit from server render; it's the showcase for "change once, propagate to old posts without re-saving." |
+
+This gives us **both** paths in the proof-of-concept, and documents exactly when to pick
+which. If a static component's markup schema later needs to change, Gutenberg block
+**deprecations** migrate old saved content — covered in §9.
+
+> Note: static components can also be *hardened* against markup drift by keeping their
+> saved HTML minimal (a wrapper + class names + content), so future design changes are
+> pure CSS. That is the recommended static pattern.
 
 ---
 
-## 4. Component API (public contract)
+## 4. Component API + per-instance control policy (v0.2.0)
 
-Third-party devs implement this same contract, so all components feel uniform.
-A component declares its API in `component.json`:
+Resolves the earlier contradiction. **The only things editable per instance are CONTENT
+and STRUCTURE. DESIGN is not editable per instance unless a component explicitly
+whitelists specific tokens.** We do **not** enable free-form block `supports` for
+spacing/color/typography by default, because those are exactly the arbitrary design
+values you want locked.
 
+### 4.1 Per-instance permission matrix
+```
+CATEGORY     PROPERTY EXAMPLES                       PER-INSTANCE EDITABLE?
+Content      title, description, icon, button        YES (always)
+Structure    variant, layout, alignment              YES (always, but from a fixed enum)
+Design       radius, shadow, color, typography,      NO  (global via tokens/variants)
+             padding/margin                            └ unless listed in instanceOverrides
+Behavior     hover, focus, motion, JS islands        NO  (component-defined)
+```
+
+Concretely: **`supports.spacing`, `supports.color`, `supports.typography` are OFF by
+default.** The only `supports` we enable are `align` (wide/full — a layout/structure
+concern, not a design-token concern) and `anchor`. Everything visual comes from tokens.
+
+### 4.2 `component.json` — the manifest (source of truth)
 ```jsonc
 {
   "$schema": "https://wpds.dev/schema/component/1.0.json",
   "name": "wpds/service-card",
   "title": "Service Card",
   "version": "1.0.0",
+  "render": "dynamic",                 // "dynamic" | "static"  (§3 decision rule)
   "category": "wpds-cards",
-  "content": {                      // per-instance, editable
+
+  "content": {                         // CONTENT — per-instance
     "icon":        { "type": "string", "control": "icon" },
     "title":       { "type": "string", "control": "text",     "required": true },
     "description": { "type": "string", "control": "textarea" },
     "buttonText":  { "type": "string", "control": "text" },
     "buttonUrl":   { "type": "string", "control": "url" }
   },
-  "config": {                       // per-instance, design-safe choices only
+  "structure": {                       // STRUCTURE — per-instance, fixed enums
     "variant":   { "type": "enum", "options": ["default","elevated","outlined","minimal"], "default": "default" },
     "alignment": { "type": "enum", "options": ["start","center","end"], "default": "start" },
     "layout":    { "type": "enum", "options": ["vertical","horizontal"], "default": "vertical" }
   },
-  "tokens": [                       // semantic tokens this component consumes
-    "--wpds-radius-card", "--wpds-space-card", "--wpds-shadow-card",
-    "--wpds-color-surface", "--wpds-color-primary", "--wpds-font-heading"
-  ],
-  "instanceOverrides": [],          // opt-in whitelist of tokens editable per instance (default: none)
-  "supports": { "align": ["wide","full"], "spacing": { "margin": true } },
+  "design": {                          // DESIGN — global; the tokens this component consumes
+    "tokens": [
+      "--wpds-radius-card", "--wpds-space-card", "--wpds-shadow-card",
+      "--wpds-color-surface", "--wpds-color-primary", "--wpds-font-heading"
+    ],
+    "instanceOverrides": []            // explicit opt-in whitelist; EMPTY = no per-instance design
+  },
+  "behavior": {                        // BEHAVIOR — component-defined
+    "interactions": ["hover-lift", "focus-ring"],
+    "reducedMotion": true
+  },
+
+  "supports": { "align": ["wide","full"], "anchor": true },   // NO spacing/color/typography
   "a11y": { "role": "article", "headingLevel": "configurable" }
 }
 ```
-
-- **content** = data. **config** = design-safe structural choices (variant/layout/
-  alignment) that never break consistency. **tokens** = the design surface, global.
-- **instanceOverrides** is the *controlled* escape hatch: a component may whitelist
-  specific tokens (e.g. accent color) to be tweakable on a single instance; empty by
-  default to preserve consistency. This keeps the "20 cards stay in sync" guarantee
-  while allowing intentional exceptions.
-
-`block.json` `attributes` are generated from `content` + `config` so there's one
-source of truth. The Component API layer validates instances against this manifest.
+The four top-level keys (`content` / `structure` / `design` / `behavior`) *are* the
+four-category separation, machine-readable and documented per component.
 
 ---
 
-## 5. Variant System
+## 5. component.json → block.json relationship (why, and the exact pipeline)
 
-Variants are **named overrides of the same component**, never separate blocks.
-Declared in `variants.json`:
+**Why component.json exists (and isn't over-abstraction):** `block.json` is WordPress's
+canonical *block* metadata — it is intentionally block-centric and cannot express the
+higher-level WPDS *component contract*: the four-category classification, the token
+consumption list, the instance-override whitelist, variant wiring, and behavior metadata.
+`component.json` is that contract. It is a **superset** whose block-relevant parts are
+**compiled down** to a standard `block.json` — WordPress still sees a 100%-native
+`block.json`; nothing about core block handling is replaced.
 
+```
+component.json                (WPDS component contract — the higher-level truth)
+      │
+      ▼
+WPDS compiler / registry      (bin/compile — deterministic, run at build & on register)
+      │   • content + structure  → block.json "attributes"
+      │   • render:"dynamic"      → block.json omits "save", PHP render_callback used
+      │   • render:"static"       → pairs with save.js
+      │   • design.tokens         → kept in registry (docs + validation), NOT in block.json
+      │   • behavior / a11y       → kept in registry metadata
+      ▼
+block.json                    (standard, native WordPress block metadata — generated)
+      │
+      ▼
+WordPress                     (registers the block exactly as any core block)
+```
+
+- The compiler is **deterministic and inspectable**: `block.json` is a real committed
+  file in each component folder (generated, but readable/diffable), so there is no hidden
+  runtime magic. Devs who prefer can hand-write `block.json` and provide a minimal
+  `component.json` — both are supported; **`component.json` is authoritative when present.**
+- This keeps WordPress's block model canonical while giving WPDS the component-level
+  contract it needs. No parallel block system, no runtime block redefinition.
+
+---
+
+## 6. Variant System
+
+Variants are **named token overrides of the same component**, never separate blocks.
+`variants.json`:
 ```jsonc
 {
   "component": "wpds/service-card",
@@ -234,196 +318,171 @@ Declared in `variants.json`:
   }
 }
 ```
-
-- At build, each variant compiles to a scoped class:
-  `.wpds-service-card--elevated { --wpds-shadow-card: var(--wpds-shadow-3); … }`
-- `render.php` adds the class from the instance's `config.variant`.
-- Because variants only **repoint tokens**, they inherit every future change to the
-  underlying primitives/semantics. Adding a variant = one JSON entry, zero new PHP.
+Compiles to scoped classes (`.wpds-service-card--elevated { --wpds-shadow-card: … }`).
+`render.php`/`save.js` adds the class from `structure.variant`. Adding a variant = one
+JSON entry, zero new PHP, and it inherits all future token changes.
 
 ---
 
-## 6. Component Registry & Extension API
+## 7. Component Registry & Extension API
 
-### Registry
-Core scans `src/components/**` and any path registered by third parties, reads each
-`block.json` + `component.json`, validates against the API schema, and registers the
-dynamic block. No core file edits to add a component.
+Core scans `src/components/**` plus any path a third party registers, reads each
+`component.json`, compiles/validates, and registers the (dynamic or static) block.
 
-### Public registration function (for third-party plugins/themes)
 ```php
-// In someone else's plugin:
+// third-party plugin — no core edits:
 add_action( 'wpds/register', function ( WPDS\Registry $registry ) {
     $registry->register_component( __DIR__ . '/components/testimonial-card' );
-    // or register a whole directory of components:
     $registry->register_directory( __DIR__ . '/components' );
 } );
 ```
-
-### Extension hooks (stable, documented, versioned)
+Stable, versioned hooks:
 ```php
-apply_filters( 'wpds/tokens',            $tokens );          // add/override tokens
-apply_filters( 'wpds/token_overrides',   $overrides, $ctx ); // Level-2 site overrides
+apply_filters( 'wpds/tokens',            $tokens );
+apply_filters( 'wpds/token_overrides',   $overrides, $ctx );   // Level-2 site overrides
 apply_filters( 'wpds/component/render',   $html, $name, $attrs );
-add_action(   'wpds/register',            $callback );        // register components
+add_action(   'wpds/register',            $callback );
 apply_filters( 'wpds/variant/classes',    $classes, $name, $variant );
-apply_filters( 'wpds/component/manifest',  $manifest, $name ); // adjust API metadata
+apply_filters( 'wpds/component/manifest',  $manifest, $name );
 ```
 
-Third parties get: register components, add/override tokens, add variants, filter
-render output — all without touching core, all under a documented stability policy.
+---
+
+## 8. React vs PHP responsibilities
+
+| Concern                         | Owner  |
+|---------------------------------|--------|
+| Block registration              | block.json (generated) + PHP |
+| Editor authoring UI             | **React** (`edit.js`) — content + structure controls |
+| Editor preview                  | React (SSR for dynamic, JSX for static) |
+| Attribute schema                | component.json → block.json (one source) |
+| **Frontend markup (dynamic)**   | **PHP** (`render.php`) |
+| **Frontend markup (static)**    | `save.js` → saved HTML (class names + content) |
+| Frontend interactivity          | CSS first; **Interactivity API** only when needed |
+| Tokens / CSS                    | Build + PHP enqueue (on-demand per block) |
+
+Rule: **React only inside the editor.** Frontend ships HTML + token CSS + optional tiny
+Interactivity islands. No React on the frontend.
 
 ---
 
-## 7. Gutenberg Integration — React vs PHP responsibilities
-
-Explicitly bounded so we never "rebuild React in WordPress":
-
-| Concern                         | Owner  | Why |
-|---------------------------------|--------|-----|
-| Block registration              | block.json (+PHP) | Native, future-proof |
-| Editor authoring UI             | **React** (`edit.js`) | Gutenberg requires it; content inputs, variant/layout pickers, InspectorControls |
-| Editor preview                  | React (ServerSideRender or light JSX) | Shows a faithful preview |
-| Attribute schema/validation     | PHP + block.json | One source of truth |
-| **Frontend markup**             | **PHP** (`render.php`) | Server-rendered, SEO-friendly, no FE React payload |
-| Frontend interactivity (hover, tabs, sliders) | CSS first; **Interactivity API** only when needed | Minimal JS, WP-native store |
-| Tokens / CSS                    | Build + PHP enqueue | Cascade, on-demand loading |
-
-**Rule of thumb:** React exists only inside the editor. The frontend ships HTML +
-token CSS + (optional) tiny Interactivity API islands. No React on the frontend.
-
----
-
-## 8. Dynamic Blocks — trade-offs & mitigations (the honest part)
+## 9. Dynamic-block trade-offs & migration
 
 | Area | Trade-off | Mitigation |
 |------|-----------|-----------|
-| **Performance** | PHP runs on each render vs static HTML | Components are lightweight; enqueue CSS per-block only when present; memoize token CSS; object-cache expensive lookups |
-| **Caching** | Dynamic output must play well with page cache | Output is deterministic from attributes+tokens → fully page-cacheable. For fragment reuse, wrap costly components in a transient/object-cache keyed by attrs+token-version |
-| **REST API** | Dynamic block content isn't in `content.rendered` unless rendered | Register `render_callback`; expose component data via block attributes in the REST response; provide an optional `/wpds/v1/render` endpoint for headless previews |
-| **Editor performance** | ServerSideRender can be chatty | Debounce; use a lightweight JS preview for simple components, SSR only for complex ones |
-| **SEO** | Must be crawlable | PHP renders full semantic HTML server-side → identical to static for crawlers; no JS hydration required |
-| **FSE compatibility** | Must work in templates/template-parts | Blocks are FSE-native; tokens come from theme.json merge so they resolve inside Site Editor too |
-| **Backward compatibility** | render.php changes affect all instances | That's the feature — but guarded by API versioning (§9) and deprecation policy |
-| **API migration** | If a component's attributes change | Provide `block deprecations` + a migration map in `component.json`; `wpds migrate` WP-CLI command rewrites old attrs; never silently drop data |
-
-Net: dynamic blocks are the correct choice here; the only real cost is per-render
-PHP, which page/object caching neutralizes.
+| Performance | PHP per render (dynamic only) | Prefer static per §3; lightweight render; per-block CSS |
+| Caching | must be page-cache safe | Output deterministic from attrs+tokens → fully cacheable (see §11) |
+| REST | dynamic content needs render | `render_callback` + attributes in REST; optional `/wpds/v1/render` |
+| Editor perf | SSR can be chatty | SSR only for dynamic; JS preview for static |
+| SEO | crawlable | server-rendered semantic HTML (dynamic) / saved HTML (static) |
+| FSE | templates/parts | blocks are FSE-native; tokens resolve via theme.json merge |
+| Migration | attribute schema changes | Gutenberg `deprecations[]` + migration map + `wp wpds migrate`; no data dropped |
 
 ---
 
-## 9. Versioning, Migration & Backward Compatibility
-
-- **SemVer** for the framework and independently for each component
-  (`component.json.version`).
-- **Public API surface** (hooks, filters, `component.json` schema, token names) is
-  covered by a documented stability policy; breaking changes only on majors.
-- **Deprecations**: old token names kept as aliases for one major; old block
-  attribute shapes handled via Gutenberg `deprecated[]` + a migration map.
-- **Token versioning**: `tokens.json` carries a `version`; cache keys include it so
-  a token change busts fragment caches cleanly.
-- **WP-CLI**: `wp wpds migrate`, `wp wpds tokens:build`, `wp wpds doctor`.
+## 10. Versioning, Migration & Backward Compatibility
+- **SemVer** for framework + per-component (`component.json.version`).
+- Public API (hooks, filters, manifest schema, token names) under a documented stability
+  policy; breaking changes only on majors.
+- Deprecations: old token names aliased one major; old attribute shapes via block
+  `deprecations` + migration map.
+- `tokens.json` carries a `version`; cache keys include it.
+- WP-CLI: `wp wpds migrate`, `wp wpds tokens:build`, `wp wpds doctor`.
 
 ---
 
-## 10. Security & Accessibility
+## 11. Performance Strategy (v0.2.0 — baseline first)
 
-**Security**
-- All output escaped in `render.php` (`esc_html`, `esc_url`, `esc_attr`,
-  `wp_kses_post` for rich text). No raw attribute echoed.
-- Attributes validated/sanitized against the `component.json` schema on save & render.
-- No `eval`, no untrusted HTML, capability checks on any admin surface, nonces on
-  any AJAX/REST write. Follows WP security best practices + automated PHPCS security
-  sniffs in CI.
+**We do NOT ship object-cache fragment caching in v1.** Order of work:
+1. Build a clean baseline (static where possible per §3, on-demand per-block CSS, single
+   small token layer, zero frontend React).
+2. **Benchmark** — measure real render time, TTFB, CSS size, Lighthouse, with the POC
+   pages (e.g. a page of 3, 20, 100 service cards).
+3. **Only if** benchmarks show a real problem do we add targeted optimization (fragment
+   caching keyed by attrs+token-version). Optimization is evidence-driven, not speculative.
 
-**Accessibility (WCAG 2.1 AA target)**
-- Semantic HTML per component (`article`, `nav`, headings, `button`/`a` correctly).
-- Configurable heading levels so document outline stays valid.
-- Focus-visible styles from tokens; color tokens validated for contrast.
-- Icons get `aria-hidden` + accessible label pattern; interactive elements keyboard
-  operable; Interactivity API islands manage `aria-*`/focus.
-- Reduced-motion respected via `prefers-reduced-motion` tokens.
+Baseline techniques that are "free" and stay in v1: per-block asset enqueue, one cached
+`tokens.css`, semantic minimal markup, no `!important`.
 
 ---
 
-## 11. Performance Strategy
+## 12. Security & Accessibility
+**Security:** all output escaped in `render.php`/`save` (`esc_html`, `esc_url`, `esc_attr`,
+`wp_kses_post`); attributes validated against `component.json`; capability checks + nonces
+on any admin/REST write; PHPCS security sniffs in CI.
 
-- **On-demand assets:** register per-component styles via `block.json` `style`;
-  WordPress only enqueues them when the block is on the page.
-- **Single token layer:** one small `tokens.css` cached hard; components add only
-  their own rules.
-- **No FE framework:** zero React on frontend; optional Interactivity API is tiny.
-- **Fragment caching** for expensive components (object cache, token-version keyed).
-- **Critical CSS friendly:** token layer + component CSS are static and cacheable.
-- CI performance budget check on built CSS/JS sizes.
+**Accessibility (WCAG 2.1 AA):** semantic HTML per component; configurable heading levels;
+token-based focus-visible; contrast-checked color tokens; icons `aria-hidden` + labels;
+keyboard-operable interactives; `prefers-reduced-motion` honored.
 
 ---
 
-## 12. Folder Structure (repository)
-
+## 13. Folder Structure (repository)
 ```
 wpds-framework/
-├── wpds-framework.php          # main plugin bootstrap
-├── composer.json               # PHP autoload (PSR-4 WPDS\), dev deps (PHPCS, PHPUnit)
-├── package.json                # @wordpress/scripts, token build
-├── LICENSE                     # GPL-2.0-or-later
-├── readme.txt / README.md      # WP + GitHub readme
-├── CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md CHANGELOG.md
-├── tokens/
-│   ├── tokens.json             # canonical token source
-│   └── theme-fragment.json     # generated theme.json fragment
+├── wpds-framework.php
+├── composer.json  package.json
+├── LICENSE  README.md  readme.txt
+├── CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md  CHANGELOG.md
+├── tokens/ tokens.json  theme-fragment.json
 ├── src/
-│   ├── core/                   # Registry, Token Engine, Component API, Variant, Ext API
-│   │   ├── class-registry.php
-│   │   ├── class-token-engine.php
-│   │   ├── class-component-api.php
-│   │   ├── class-variant-system.php
-│   │   └── class-extension-api.php
-│   ├── components/
-│   │   ├── button/  card/  service-card/  ...
-│   └── patterns/               # block patterns composed from components
-├── build/                      # compiled blocks + tokens.css (generated)
-├── bin/                        # WP-CLI commands, token build script
-├── tests/
-│   ├── php/                    # PHPUnit (WP test suite)
-│   └── e2e/                    # Playwright editor + frontend tests
-└── .github/workflows/          # CI: PHPCS, PHPUnit, JS lint, e2e, build
+│   ├── core/ class-registry.php class-token-engine.php class-component-api.php
+│   │         class-variant-system.php class-extension-api.php
+│   ├── components/ button/ card/ service-card/ ...
+│   └── patterns/
+├── build/                      (compiled blocks + tokens.css)
+├── bin/ compile  tokens-build  (WP-CLI + build scripts)
+├── tests/ php/ (PHPUnit)  e2e/ (Playwright)
+└── .github/workflows/          (CI)
+```
+Per component:
+```
+service-card/
+├── component.json   (contract — source of truth)
+├── block.json       (generated, committed, diffable)
+├── edit.js          (React, editor only)
+├── render.php       (dynamic)   OR   save.js (static)
+├── component.css    (semantic tokens only)
+└── variants.json
 ```
 
 ---
 
-## 13. Open-Source Project Setup (day one)
-
-- **License:** GPL-2.0-or-later (WP-compatible).
-- **SemVer + CHANGELOG** (Keep a Changelog format).
-- **Coding standards:** WordPress Coding Standards via PHPCS; ESLint/Prettier
-  (@wordpress/eslint-plugin) for JS; enforced in CI.
-- **Testing:** PHPUnit (PHP + render), Jest (JS units), Playwright (editor + FE e2e).
-- **Docs:** `/docs` — Getting Started, Token Guide, "Build a Component" tutorial,
-  Component API reference, Extension API reference, Migration guide.
-- **Governance:** CONTRIBUTING, CODE_OF_CONDUCT, SECURITY policy, issue/PR templates.
-- **CI/CD:** GitHub Actions matrix (PHP 7.4–8.3, WP latest & latest-1), lint, test,
-  build, release.
-- **Distribution:** GitHub + (later) WordPress.org plugin repo + Composer package.
+## 14. Open-Source Setup (day one)
+GPL-2.0-or-later · SemVer + CHANGELOG · WordPress Coding Standards (PHPCS) + ESLint/Prettier ·
+PHPUnit / Jest / Playwright · GitHub Actions CI (PHP 7.4–8.3, WP latest & latest-1) ·
+docs (`/docs`: Getting Started, Token Guide, Build-a-Component, Component API, Extension API,
+Migration) · CONTRIBUTING / CoC / SECURITY / issue+PR templates · GitHub → later WP.org + Composer.
 
 ---
 
-## 14. Proposed Build Order (after this spec is approved)
+## 15. Proof-of-Concept & Test Plan (what we build next)
 
-1. **Core skeleton** — plugin bootstrap, Registry, Token Engine, Component API,
-   Variant System, Extension API (no components yet).
-2. **Token layer** — `tokens.json` → `tokens.css` + theme.json fragment, verified
-   against Global Styles.
-3. **Starter components** — Button, Card, Service Card (each with variants), fully
-   wired end-to-end to prove the pattern.
-4. **Demo** — a page composed of the three, plus a live token-change demonstration
-   (radius 12→16 propagates to all instances).
-5. **Docs + tests + CI** for the above.
+**Deliverable A — Core skeleton:** plugin bootstrap, Registry, Token Engine, Component API,
+Variant System, Extension API. No components yet.
 
-Everything after (Hero, CTA, Pricing, Feature List, Form, Grid, Container…) is just
-repeating the component recipe against the same API.
+**Deliverable B — Token layer:** `tokens.json` → `tokens.css` + theme.json fragment.
+
+**Deliverable C — Three components (both render paths per §3):**
+Button (static), Card (static), Service Card (dynamic) — each with variants, wired end-to-end.
+
+**Deliverable D — Architectural Proof #1 (the primary demo):**
+```
+3 Service Cards  →  same component  →  change ONE global token  →  all 3 update
+                                                                 →  content unchanged
+```
+Captured as before/after screenshots + the exact one-line token diff. Because design lives
+only in the token cascade, the three cards' content attributes are provably untouched.
+
+**Deliverable E — theme.json cascade test (§2.4):** run the POC under **two themes**
+(Twenty Twenty-Four and Twenty Twenty-Three) and demonstrate
+`Global Styles → WPDS semantic → component → variant` precedence with **no `!important`**,
+documented with the computed-style values at each level.
+
+**Deliverable F — Baseline benchmarks (§11):** render time / CSS size / Lighthouse for
+pages of 3 / 20 / 100 cards, establishing the pre-optimization baseline.
 
 ---
 
-*WPDS — WordPress Design System. GPL-2.0-or-later. This is a draft spec for review;
-nothing is built until we agree on it.*
+*WPDS — WordPress Design System. GPL-2.0-or-later. Spec v0.2.0, approved direction with
+the six clarifications above incorporated. Implementation begins on the §15 plan.*

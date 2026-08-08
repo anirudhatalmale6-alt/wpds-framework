@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WPDS — Architectural Proof #1</title>
+
+<!-- The REAL shipped CSS: generated tokens + component + compiled variants. -->
+<link rel="stylesheet" href="../build/tokens.css">
+<link rel="stylesheet" href="../build/components.css">
+<link rel="stylesheet" href="../build/variants.css">
+
+<style>
+  /* Page chrome only — NOT component CSS. */
+  body{margin:0;font-family:var(--wpds-font-body);color:#0f172a;background:#f1f5f9}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 20px 64px}
+  h1{font-size:1.6rem;margin:0 0 4px}
+  .sub{color:#64748b;margin:0 0 24px}
+  .panel{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px 20px;margin-bottom:28px;box-shadow:0 4px 12px rgba(2,6,23,.05)}
+  .panel h2{font-size:.95rem;margin:0 0 14px;text-transform:uppercase;letter-spacing:.04em;color:#334155}
+  .controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px 24px;align-items:center}
+  .ctl label{display:block;font-size:.8rem;font-weight:600;color:#334155;margin-bottom:6px}
+  .ctl output{font-weight:400;color:#2563eb}
+  .ctl input[type=range]{width:100%}
+  .ctl select,.ctl input[type=color]{width:100%;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+  .flag{display:inline-block;font-size:.72rem;background:#dcfce7;color:#166534;border-radius:999px;padding:3px 10px;font-weight:600}
+  .diff{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.8rem;background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px 14px;overflow:auto}
+  .diff .add{color:#86efac}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  .mini{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
+  .mini:hover{background:#f8fafc}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>WPDS — Architectural Proof #1</h1>
+  <p class="sub">3 Service Cards · same component · change one global token · all update · content unchanged.</p>
+
+  <div class="panel">
+    <h2>Global design tokens (Level 2 overrides)</h2>
+    <div class="controls">
+      <div class="ctl">
+        <label>--wpds-radius-card: <output id="oRadius">12</output>px</label>
+        <input id="radius" type="range" min="0" max="24" value="12">
+      </div>
+      <div class="ctl">
+        <label>--wpds-space-card: <output id="oSpace">1.5</output>rem</label>
+        <input id="space" type="range" min="0.5" max="3" step="0.25" value="1.5">
+      </div>
+      <div class="ctl">
+        <label>--wpds-color-primary</label>
+        <input id="primary" type="color" value="#2563eb">
+      </div>
+      <div class="ctl">
+        <label>Variant (applied to all 3)</label>
+        <select id="variant">
+          <option value="default">default</option>
+          <option value="elevated">elevated</option>
+          <option value="outlined">outlined</option>
+          <option value="minimal">minimal</option>
+        </select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="mini" id="demoBtn">▶ Run the proof: radius 12 → 16</button>
+      <button class="mini" id="resetBtn">Reset</button>
+    </div>
+    <div style="margin-top:14px" class="diff">One-line change: <span class="add">:root { --wpds-radius-card: 16px; }</span>  — nothing else touched.</div>
+  </div>
+
+  <div class="grid" id="cards">
+    <!-- Exact markup the dynamic render.php emits. Content differs per instance. -->
+    <article class="wpds-service-card wpds-service-card--align-start wpds-service-card--vertical">
+      <span class="wpds-service-card__icon" aria-hidden="true">⚙️</span>
+      <h3 class="wpds-service-card__title">Web Development</h3>
+      <p class="wpds-service-card__desc">Custom, standards-based websites built on native WordPress.</p>
+      <a class="wpds-button wpds-button--primary" href="#">Learn More</a>
+    </article>
+
+    <article class="wpds-service-card wpds-service-card--align-start wpds-service-card--vertical">
+      <span class="wpds-service-card__icon" aria-hidden="true">🎨</span>
+      <h3 class="wpds-service-card__title">UI &amp; Design Systems</h3>
+      <p class="wpds-service-card__desc">Token-driven components that stay consistent across every page.</p>
+      <a class="wpds-button wpds-button--primary" href="#">Learn More</a>
+    </article>
+
+    <article class="wpds-service-card wpds-service-card--align-start wpds-service-card--vertical">
+      <span class="wpds-service-card__icon" aria-hidden="true">🚀</span>
+      <h3 class="wpds-service-card__title">Performance</h3>
+      <p class="wpds-service-card__desc">Fast, accessible pages with zero front-end framework overhead.</p>
+      <a class="wpds-button wpds-button--primary" href="#">Learn More</a>
+    </article>
+  </div>
+
+  <p style="margin-top:22px"><span class="flag">CONTENT UNCHANGED</span> &nbsp; The titles, descriptions, icons and buttons above never change when you move the sliders — only tokens do. That is the whole point: design is global, content is per-instance.</p>
+
+</div>
+
+<script>
+  const root = document.documentElement;
+  const cards = [...document.querySelectorAll('#cards .wpds-service-card')];
+  const set = (k,v)=>root.style.setProperty(k,v);
+
+  const radius = document.getElementById('radius');
+  const space  = document.getElementById('space');
+  const primary= document.getElementById('primary');
+  const variant= document.getElementById('variant');
+
+  radius.addEventListener('input',()=>{document.getElementById('oRadius').textContent=radius.value;set('--wpds-radius-card',radius.value+'px');});
+  space .addEventListener('input',()=>{document.getElementById('oSpace').textContent=space.value;set('--wpds-space-card',space.value+'rem');});
+  primary.addEventListener('input',()=>set('--wpds-color-primary',primary.value));
+  variant.addEventListener('change',()=>{
+    cards.forEach(c=>{
+      c.classList.remove('wpds-service-card--elevated','wpds-service-card--outlined','wpds-service-card--minimal');
+      if(variant.value!=='default')c.classList.add('wpds-service-card--'+variant.value);
+    });
+  });
+
+  document.getElementById('demoBtn').addEventListener('click',()=>{
+    radius.value=16;radius.dispatchEvent(new Event('input'));
+  });
+  document.getElementById('resetBtn').addEventListener('click',()=>{
+    root.removeAttribute('style');
+    radius.value=12;document.getElementById('oRadius').textContent='12';
+    space.value=1.5;document.getElementById('oSpace').textContent='1.5';
+    primary.value='#2563eb';variant.value='default';
+    cards.forEach(c=>c.classList.remove('wpds-service-card--elevated','wpds-service-card--outlined','wpds-service-card--minimal'));
+  });
+</script>
+</body>
+</html>

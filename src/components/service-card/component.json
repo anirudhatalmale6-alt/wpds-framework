@@ -1,0 +1,44 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/service-card",
+  "title": "Service Card",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "wpds-cards",
+
+  "content": {
+    "icon":        { "type": "string", "control": "icon",     "default": "star" },
+    "title":       { "type": "string", "control": "text",     "default": "", "required": true },
+    "description": { "type": "string", "control": "textarea", "default": "" },
+    "buttonText":  { "type": "string", "control": "text",     "default": "Learn More" },
+    "buttonUrl":   { "type": "string", "control": "url",      "default": "#" }
+  },
+
+  "structure": {
+    "variant":   { "type": "enum", "options": ["default", "elevated", "outlined", "minimal"], "default": "default" },
+    "alignment": { "type": "enum", "options": ["start", "center", "end"], "default": "start" },
+    "layout":    { "type": "enum", "options": ["vertical", "horizontal"], "default": "vertical" }
+  },
+
+  "design": {
+    "tokens": [
+      "--wpds-radius-card",
+      "--wpds-space-card",
+      "--wpds-shadow-card",
+      "--wpds-color-surface",
+      "--wpds-color-primary",
+      "--wpds-color-text",
+      "--wpds-font-heading",
+      "--wpds-icon-size"
+    ],
+    "instanceOverrides": []
+  },
+
+  "behavior": {
+    "interactions": ["hover-lift", "focus-ring"],
+    "reducedMotion": true
+  },
+
+  "supports": { "align": ["wide", "full"], "anchor": true },
+  "a11y": { "role": "article", "headingLevel": "configurable" }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/card",
+  "title": "Card",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+
+  "content": {},
+
+  "structure": {
+    "variant":   { "type": "enum", "options": ["default", "elevated", "outlined", "minimal"], "default": "default" },
+    "alignment": { "type": "enum", "options": ["start", "center", "end"], "default": "start" }
+  },
+
+  "design": {
+    "tokens": [
+      "--wpds-radius-card",
+      "--wpds-space-card",
+      "--wpds-shadow-card",
+      "--wpds-color-surface",
+      "--wpds-color-border"
+    ],
+    "instanceOverrides": []
+  },
+
+  "behavior": { "interactions": ["hover-lift"], "reducedMotion": true },
+  "supports": { "align": ["wide", "full"], "anchor": true },
+  "a11y": { "role": "group" }
+}

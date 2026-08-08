@@ -1,0 +1,33 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/button",
+  "title": "Button",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+
+  "content": {
+    "text": { "type": "string", "control": "text", "default": "Button" },
+    "url":  { "type": "string", "control": "url",  "default": "#" }
+  },
+
+  "structure": {
+    "variant": { "type": "enum", "options": ["primary", "secondary", "outline", "ghost"], "default": "primary" },
+    "size":    { "type": "enum", "options": ["sm", "md", "lg"], "default": "md" }
+  },
+
+  "design": {
+    "tokens": [
+      "--wpds-color-primary",
+      "--wpds-color-on-primary",
+      "--wpds-radius-button",
+      "--wpds-space-button-x",
+      "--wpds-space-button-y"
+    ],
+    "instanceOverrides": []
+  },
+
+  "behavior": { "interactions": ["hover", "focus-ring"], "reducedMotion": true },
+  "supports": { "anchor": true },
+  "a11y": { "role": "link" }
+}

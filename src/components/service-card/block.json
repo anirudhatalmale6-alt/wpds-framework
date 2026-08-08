@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/service-card",
+  "title": "Service Card",
+  "category": "wpds-cards",
+  "description": "A token-driven service card. Content is per-instance; design comes from the component and its variant.",
+  "textdomain": "wpds",
+  "attributes": {
+    "icon":        { "type": "string", "default": "star" },
+    "title":       { "type": "string", "default": "" },
+    "description": { "type": "string", "default": "" },
+    "buttonText":  { "type": "string", "default": "Learn More" },
+    "buttonUrl":   { "type": "string", "default": "#" },
+    "variant":     { "type": "string", "default": "default" },
+    "alignment":   { "type": "string", "default": "start" },
+    "layout":      { "type": "string", "default": "vertical" }
+  },
+  "supports": {
+    "align": ["wide", "full"],
+    "anchor": true,
+    "html": false,
+    "spacing": false,
+    "color": false,
+    "typography": false
+  },
+  "editorScript": "file:./edit.js",
+  "style": "file:./component.css",
+  "render": "file:./render.php"
+}

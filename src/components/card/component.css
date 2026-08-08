@@ -1,0 +1,25 @@
+/**
+ * Card styles — semantic tokens only. A container that holds inner blocks.
+ */
+
+.wpds-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	background: var(--wpds-color-surface);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	padding: var(--wpds-space-card);
+	box-shadow: var(--wpds-shadow-card);
+	transition: box-shadow .2s ease, transform .2s ease;
+}
+.wpds-card:hover { box-shadow: var(--wpds-shadow-card-hover); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) {
+	.wpds-card { transition: none; }
+	.wpds-card:hover { transform: none; }
+}
+
+.wpds-card--align-center { text-align: center; align-items: center; }
+.wpds-card--align-end    { text-align: right;  align-items: flex-end; }
+
+/* Variant classes are appended by the Variant System (token overrides). */

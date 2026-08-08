@@ -1,0 +1,10 @@
+{
+  "component": "wpds/button",
+  "base": ".wpds-button",
+  "variants": {
+    "primary": {},
+    "secondary": {},
+    "outline": {},
+    "ghost": {}
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/card",
+  "title": "Card",
+  "category": "wpds-cards",
+  "description": "A token-driven card container. Static block holding inner blocks; design comes from tokens.",
+  "textdomain": "wpds",
+  "attributes": {
+    "variant":   { "type": "string", "default": "default" },
+    "alignment": { "type": "string", "default": "start" }
+  },
+  "supports": {
+    "align": ["wide", "full"],
+    "anchor": true,
+    "html": false,
+    "spacing": false,
+    "color": false,
+    "typography": false
+  },
+  "editorScript": "file:./edit.js",
+  "style": "file:./component.css"
+}

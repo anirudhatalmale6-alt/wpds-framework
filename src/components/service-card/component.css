@@ -1,0 +1,78 @@
+/**
+ * Service Card styles — consume SEMANTIC TOKENS ONLY. No raw design values.
+ * A change to any referenced token propagates to every instance automatically.
+ */
+
+.wpds-service-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	background: var(--wpds-color-surface);
+	color: var(--wpds-color-text);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	padding: var(--wpds-space-card);
+	box-shadow: var(--wpds-shadow-card);
+	font-family: var(--wpds-font-body);
+	transition: box-shadow .2s ease, transform .2s ease;
+}
+
+/* BEHAVIOR: hover-lift + focus-ring, tokenised, motion-safe. */
+.wpds-service-card:hover {
+	box-shadow: var(--wpds-shadow-card-hover);
+	transform: translateY(-2px);
+}
+.wpds-service-card:focus-within {
+	outline: 2px solid var(--wpds-color-primary);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wpds-service-card { transition: none; }
+	.wpds-service-card:hover { transform: none; }
+}
+
+.wpds-service-card__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--wpds-icon-size);
+	height: var(--wpds-icon-size);
+	font-size: calc(var(--wpds-icon-size) * 0.55);
+	border-radius: var(--wpds-radius-button);
+	background: color-mix(in srgb, var(--wpds-color-primary) 12%, transparent);
+	color: var(--wpds-color-primary);
+}
+
+.wpds-service-card__title {
+	margin: 0;
+	font-family: var(--wpds-font-heading);
+	font-size: var(--wpds-text-title);
+	line-height: 1.3;
+	color: var(--wpds-color-text);
+}
+
+.wpds-service-card__desc {
+	margin: 0;
+	font-size: var(--wpds-text-body);
+	line-height: 1.6;
+	color: var(--wpds-color-muted);
+}
+
+/* STRUCTURE: alignment (per-instance, design-safe). */
+.wpds-service-card--align-center { text-align: center; align-items: center; }
+.wpds-service-card--align-end    { text-align: right;  align-items: flex-end; }
+
+/* STRUCTURE: layout (per-instance, design-safe). */
+.wpds-service-card--horizontal {
+	flex-direction: row;
+	align-items: flex-start;
+}
+.wpds-service-card--horizontal .wpds-service-card__icon { flex: 0 0 auto; }
+
+/* The button consumes its own tokens (shared with the Button component). */
+.wpds-service-card .wpds-button {
+	align-self: flex-start;
+	margin-top: auto;
+}
+.wpds-service-card--align-center .wpds-button { align-self: center; }
+.wpds-service-card--align-end .wpds-button    { align-self: flex-end; }

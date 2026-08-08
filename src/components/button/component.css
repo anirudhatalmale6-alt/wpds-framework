@@ -1,0 +1,58 @@
+/**
+ * Button styles — semantic tokens only. Shared by the standalone Button component
+ * and by any component that renders a `.wpds-button` (e.g. Service Card).
+ */
+
+.wpds-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--wpds-space-2);
+	padding: var(--wpds-space-button-y) var(--wpds-space-button-x);
+	border-radius: var(--wpds-radius-button);
+	font-family: var(--wpds-font-body);
+	font-size: var(--wpds-text-body);
+	font-weight: 600;
+	line-height: 1;
+	text-decoration: none;
+	border: 1px solid transparent;
+	cursor: pointer;
+	transition: background-color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.wpds-button:focus-visible {
+	outline: 2px solid var(--wpds-color-primary);
+	outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+	.wpds-button { transition: none; }
+}
+
+/* Variants — repoint tokens / swap surface, never hard-coded design. */
+.wpds-button--primary {
+	background: var(--wpds-color-primary);
+	color: var(--wpds-color-on-primary);
+}
+.wpds-button--primary:hover { background: var(--wpds-color-primary-hover); }
+
+.wpds-button--secondary {
+	background: var(--wpds-color-gray-100);
+	color: var(--wpds-color-text);
+}
+.wpds-button--secondary:hover { background: var(--wpds-color-gray-200); }
+
+.wpds-button--outline {
+	background: transparent;
+	color: var(--wpds-color-primary);
+	border-color: var(--wpds-color-primary);
+}
+.wpds-button--outline:hover { background: color-mix(in srgb, var(--wpds-color-primary) 8%, transparent); }
+
+.wpds-button--ghost {
+	background: transparent;
+	color: var(--wpds-color-primary);
+}
+.wpds-button--ghost:hover { background: color-mix(in srgb, var(--wpds-color-primary) 8%, transparent); }
+
+/* Size structure. */
+.wpds-button--sm { font-size: var(--wpds-size-text-sm); padding: var(--wpds-space-2) var(--wpds-space-4); }
+.wpds-button--lg { font-size: var(--wpds-size-text-lg); padding: var(--wpds-space-4) var(--wpds-space-6); }

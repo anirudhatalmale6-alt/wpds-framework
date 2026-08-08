@@ -1,0 +1,20 @@
+{
+  "name": "wpds/framework",
+  "description": "WPDS — a token-driven component framework for native Gutenberg.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "require": {
+    "php": ">=7.4"
+  },
+  "require-dev": {
+    "wp-coding-standards/wpcs": "^3.0",
+    "phpunit/phpunit": "^9.6"
+  },
+  "autoload": {
+    "psr-4": { "WPDS\\": "src/core/" }
+  },
+  "scripts": {
+    "lint": "phpcs --standard=WordPress src/ --extensions=php",
+    "test": "phpunit"
+  }
+}

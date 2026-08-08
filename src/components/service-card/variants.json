@@ -1,0 +1,26 @@
+{
+  "component": "wpds/service-card",
+  "base": ".wpds-service-card",
+  "variants": {
+    "default": {},
+    "elevated": {
+      "tokens": {
+        "--wpds-shadow-card": "var(--wpds-shadow-3)",
+        "--wpds-radius-card": "var(--wpds-radius-4)"
+      }
+    },
+    "outlined": {
+      "tokens": {
+        "--wpds-shadow-card": "none",
+        "--wpds-color-border": "var(--wpds-color-primary)"
+      }
+    },
+    "minimal": {
+      "tokens": {
+        "--wpds-shadow-card": "none",
+        "--wpds-color-border": "transparent",
+        "--wpds-space-card": "var(--wpds-space-3)"
+      }
+    }
+  }
+}

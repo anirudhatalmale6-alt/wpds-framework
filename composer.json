@@ -11,11 +11,16 @@
     "phpunit/phpunit": "^9.6"
   },
   "autoload": {
-    "psr-4": { "WPDS\\": "src/core/" }
+    "psr-4": {
+      "WPDS\\": "src/core/"
+    }
   },
   "config": {
     "allow-plugins": {
       "dealerdirect/phpcodesniffer-composer-installer": true
+    },
+    "platform": {
+      "php": "7.4.33"
     }
   },
   "scripts": {

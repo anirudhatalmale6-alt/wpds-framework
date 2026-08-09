@@ -15,6 +15,7 @@
  * @package WPDS
  */
 
+// The single WordPress shim layer, shared with the PHPUnit suite.
 require __DIR__ . '/../tests/bootstrap.php';
 
 $iterations = isset( $argv[1] ) ? max( 1, (int) $argv[1] ) : 2000;

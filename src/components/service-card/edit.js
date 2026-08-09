@@ -3,17 +3,31 @@
  *
  * The author edits CONTENT (title, description, icon, button) and STRUCTURE
  * (variant, alignment, layout). No DESIGN controls are exposed — design is global,
- * driven by tokens/variants. A ServerSideRender preview keeps the editor faithful
- * to the PHP frontend for this dynamic component.
+ * driven by tokens/variants. The canvas preview reuses the component's own CSS and
+ * the server's icon registry, so it matches the PHP render without a round-trip.
  */
 import { __ } from '@wordpress/i18n';
 import { useBlockProps, InspectorControls, RichText } from '@wordpress/block-editor';
 import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
-import ServerSideRender from '@wordpress/server-side-render';
+
+/**
+ * Resolve an icon NAME to inline SVG using the registry the server handed us
+ * (window.wpdsIcons, printed from WPDS\Icons::registry()). Unknown names fall
+ * through to plain text, so emoji still work. This keeps the canvas preview
+ * identical to the PHP render without duplicating the icon set in JS.
+ */
+function iconMarkup( name ) {
+	const registry = ( typeof window !== 'undefined' && window.wpdsIcons ) || {};
+	return registry[ name ] || null;
+}
 
 export default function Edit( { attributes, setAttributes } ) {
 	const { icon, title, description, buttonText, buttonUrl, variant, alignment, layout } = attributes;
 	const blockProps = useBlockProps();
+	const svg = iconMarkup( icon );
+	const iconNames = Object.keys(
+		( typeof window !== 'undefined' && window.wpdsIcons ) || {}
+	).join( ', ' );
 
 	return (
 		<>
@@ -22,6 +36,7 @@ export default function Edit( { attributes, setAttributes } ) {
 					<TextControl
 						label={ __( 'Icon (name or emoji)', 'wpds' ) }
 						value={ icon }
+						help={ iconNames ? __( 'Available: ', 'wpds' ) + iconNames : undefined }
 						onChange={ ( v ) => setAttributes( { icon: v } ) }
 					/>
 					<TextControl
@@ -72,8 +87,24 @@ export default function Edit( { attributes, setAttributes } ) {
 
 			<div { ...blockProps }>
 				{ /* In-canvas content editing for title/description; SSR mirrors the PHP render. */ }
-				<div className="wpds-service-card wpds-editor-shell">
-					<span className="wpds-service-card__icon" aria-hidden="true">{ icon }</span>
+				<div
+					className={ [
+						'wpds-service-card',
+						'wpds-editor-shell',
+						`wpds-service-card--${ variant }`,
+						`wpds-service-card--align-${ alignment }`,
+						`wpds-service-card--${ layout }`,
+					].join( ' ' ) }
+				>
+					{ svg ? (
+						<span
+							className="wpds-service-card__icon"
+							aria-hidden="true"
+							dangerouslySetInnerHTML={ { __html: svg } }
+						/>
+					) : (
+						<span className="wpds-service-card__icon" aria-hidden="true">{ icon }</span>
+					) }
 					<RichText
 						tagName="h3"
 						className="wpds-service-card__title"

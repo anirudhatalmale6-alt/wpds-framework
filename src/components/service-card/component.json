@@ -6,6 +6,8 @@
   "render": "dynamic",
   "category": "wpds-cards",
 
+  "uses": ["wpds/button"],
+
   "content": {
     "icon":        { "type": "string", "control": "icon",     "default": "star" },
     "title":       { "type": "string", "control": "text",     "default": "", "required": true },

@@ -3,7 +3,7 @@
  * Plugin Name:       WPDS — WordPress Design System
  * Plugin URI:        https://github.com/anirudhatalmale6-alt/wpds-framework
  * Description:       A token-driven component framework for native Gutenberg. Content per-instance, design per-component.
- * Version:           0.2.0
+ * Version:           0.2.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            WPDS Contributors
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPDS_VERSION', '0.2.0' );
+define( 'WPDS_VERSION', '0.2.1' );
 define( 'WPDS_FILE', __FILE__ );
 define( 'WPDS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPDS_URL', plugin_dir_url( __FILE__ ) );
@@ -78,5 +78,17 @@ function wpds_enqueue_editor() {
 	if ( function_exists( 'wp_set_script_translations' ) ) {
 		wp_set_script_translations( 'wpds-editor', 'wpds' );
 	}
+
+	/*
+	 * Hand the editor the SAME icon registry the PHP renderer uses, so the canvas
+	 * preview shows the resolved SVG instead of the raw name. One source of truth:
+	 * anything a third party adds through the `wpds/icons` filter appears in the
+	 * editor too, with no extra registration step.
+	 */
+	wp_add_inline_script(
+		'wpds-editor',
+		'window.wpdsIcons = ' . wp_json_encode( WPDS\Icons::registry() ) . ';',
+		'before'
+	);
 }
 add_action( 'enqueue_block_editor_assets', 'wpds_enqueue_editor' );

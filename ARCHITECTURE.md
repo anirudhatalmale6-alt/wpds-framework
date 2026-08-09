@@ -431,8 +431,18 @@ A page using 3 components loads CSS for 3 components — never 50.
   therefore rides along with the component's on-demand style and loads **only when the
   component is on the page** — not globally.
 
+- **Composition (`"uses"`, added 0.2.1)** — a component that renders another component's
+  markup declares it in its manifest: `"uses": ["wpds/button"]`. The registry converts that
+  into a real stylesheet dependency on the block's own style handle, so the used component's
+  CSS is pulled in whenever — and only when — the using component is on the page. Without
+  this, per-block loading *under*-loads: a page of Service Cards would render its nested
+  `.wpds-button` unstyled. Composition is a first-class part of the component contract, not
+  a per-component workaround.
+
 > **Corrected in v0.2.0:** an earlier build enqueued all variant CSS on one global handle.
 > That is fixed — variant CSS is now per-block/on-demand as described above.
+> Measured evidence for both points: [`docs/CSS-LOADING.md`](docs/CSS-LOADING.md) and
+> [`docs/VERIFICATION-REPORT.md`](docs/VERIFICATION-REPORT.md).
 
 **Roadmap (later performance milestone), tracked, not blocking:**
 - Critical-CSS inlining for above-the-fold components.

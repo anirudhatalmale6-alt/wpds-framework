@@ -37,6 +37,7 @@ class Component_API {
 			'design'    => array( 'tokens' => array(), 'instanceOverrides' => array() ),
 			'behavior'  => array(),
 			'supports'  => array(),
+			'uses'      => array(),
 		);
 
 		/**

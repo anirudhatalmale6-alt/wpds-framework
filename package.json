@@ -1,6 +1,6 @@
 {
   "name": "wpds-framework",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "WPDS — a token-driven component framework for native Gutenberg.",
   "license": "GPL-2.0-or-later",
   "scripts": {

@@ -1,6 +1,6 @@
 # Real WordPress Gutenberg POC — verification results
 
-Environment: WordPress 6.6.2, PHP 8.3, **Twenty Twenty-Four** theme (no Kadence),
+Environment: WordPress 7.0.3, PHP 8.3, **Twenty Twenty-Four** theme (no Kadence),
 SQLite database. Plugin installed via ZIP (Plugins → Add New → Upload Plugin).
 
 Every requested checklist item, with the evidence:
@@ -46,5 +46,5 @@ variant CSS. `wpds-button` / `wpds-card` CSS are **not** loaded (blocks absent).
 CSS is attached to each block's own style handle, so it is per-block/on-demand.
 
 ### Install
-`wpds-framework-0.2.0.zip` → WordPress → Plugins → Add New → Upload Plugin → Activate.
+`wpds-framework-0.2.1.zip` → WordPress → Plugins → Add New → Upload Plugin → Activate.
 Requires WP 6.4+, PHP 7.4+. No build step needed (compiled `build/index.js` is included).

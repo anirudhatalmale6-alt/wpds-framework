@@ -61,8 +61,44 @@ class Registry {
 	 * Register all queued components with WordPress.
 	 */
 	public function boot() {
+		$registered = array();
 		foreach ( $this->dirs as $dir ) {
-			$this->register_one( $dir );
+			$info = $this->register_one( $dir );
+			if ( $info ) {
+				$registered[ $info['name'] ] = $info;
+			}
+		}
+		$this->wire_style_dependencies( $registered );
+	}
+
+	/**
+	 * COMPOSITION: a component that renders another component's markup (e.g. Service
+	 * Card renders a `.wpds-button`) declares `"uses": ["wpds/button"]` in its
+	 * component.json. We translate that into a real stylesheet dependency on the
+	 * dependent block's style handle, so WordPress pulls the used component's CSS in
+	 * whenever — and ONLY when — the using component is on the page. Without this,
+	 * on-demand loading would under-load and the nested markup would render unstyled.
+	 *
+	 * @param array $registered name => array{name,handle,uses}.
+	 */
+	protected function wire_style_dependencies( array $registered ) {
+		$styles = wp_styles();
+		foreach ( $registered as $info ) {
+			if ( empty( $info['uses'] ) || empty( $info['handle'] ) ) {
+				continue;
+			}
+			if ( ! isset( $styles->registered[ $info['handle'] ] ) ) {
+				continue;
+			}
+			foreach ( (array) $info['uses'] as $dependency ) {
+				if ( empty( $registered[ $dependency ]['handle'] ) ) {
+					continue;
+				}
+				$dep_handle = $registered[ $dependency ]['handle'];
+				if ( ! in_array( $dep_handle, $styles->registered[ $info['handle'] ]->deps, true ) ) {
+					$styles->registered[ $info['handle'] ]->deps[] = $dep_handle;
+				}
+			}
 		}
 	}
 
@@ -70,11 +106,12 @@ class Registry {
 	 * Register a single component.
 	 *
 	 * @param string $dir Component directory.
+	 * @return array|null array{name,handle,uses} for dependency wiring, or null.
 	 */
 	protected function register_one( $dir ) {
 		$manifest = $this->api->load_manifest( $dir );
 		if ( ! $manifest ) {
-			return;
+			return null;
 		}
 		$name = $manifest['name'];
 		$slug = str_replace( 'wpds/', '', $name );
@@ -121,9 +158,18 @@ class Registry {
 		// handle (registered from block.json "style"). WordPress enqueues that handle
 		// only when the block is present on the page, so a page using 3 components loads
 		// CSS for 3 components — never 50. component.css itself is likewise per-block.
-		if ( $variant_css && $block_type instanceof \WP_Block_Type && ! empty( $block_type->style_handles ) ) {
-			$handle = $block_type->style_handles[0];
+		$handle = ( $block_type instanceof \WP_Block_Type && ! empty( $block_type->style_handles ) )
+			? $block_type->style_handles[0]
+			: '';
+
+		if ( $variant_css && $handle ) {
 			wp_add_inline_style( $handle, $variant_css );
 		}
+
+		return array(
+			'name'   => $name,
+			'handle' => $handle,
+			'uses'   => isset( $manifest['uses'] ) ? (array) $manifest['uses'] : array(),
+		);
 	}
 }

@@ -15,16 +15,40 @@ propagates to every instance on every page.
 - 🚫 No Kadence (or any theme) dependency
 
 ## Status
-**v0.2.0 — core skeleton + first components + Architectural Proof #1.**
+**v0.2.1 — verified in a real WordPress install.**
 
 - Full spec: [`ARCHITECTURE.md`](ARCHITECTURE.md) (v0.2.0 — dynamic-vs-static decision
   rule, per-instance control whitelist, `component.json → block.json` compiler,
   Content/Structure/Design/Behavior separation, baseline-first performance).
 - Core: Token Engine, Registry, Component API, Variant System, Extension API (`src/core/`).
 - Components: **Button** (static), **Card** (static), **Service Card** (dynamic) — each with variants.
+- **Verification report** (WP 7.0.3 / PHP 8.3 / Twenty Twenty-Four / no Kadence, 15/15 pass):
+  [`docs/VERIFICATION-REPORT.md`](docs/VERIFICATION-REPORT.md) · checklist evidence in
+  [`docs/WP-POC.md`](docs/WP-POC.md).
+- **CSS loading strategy** (what actually loads, measured): [`docs/CSS-LOADING.md`](docs/CSS-LOADING.md).
+- **Why Service Card is dynamic**: [`docs/WHY-SERVICE-CARD-IS-DYNAMIC.md`](docs/WHY-SERVICE-CARD-IS-DYNAMIC.md).
 - **Live proof:** open `demo/index.html` — 3 Service Cards, change one global token,
   all update, content unchanged. Screenshots in [`demo/`](demo/).
 - Cascade/precedence across two themes with no `!important`: [`docs/CASCADE-TEST.md`](docs/CASCADE-TEST.md).
+
+## Install
+
+**From the ZIP (no build step needed):**
+WordPress → Plugins → Add New → Upload Plugin → choose `wpds-framework-0.2.1.zip` →
+Install Now → Activate. Requires WordPress 6.4+ and PHP 7.4+.
+
+**From source:**
+
+```bash
+git clone https://github.com/anirudhatalmale6-alt/wpds-framework.git
+cd wpds-framework
+npm install
+npm run build                 # editor bundle (wp-scripts CLEANS build/, so run it first)
+php bin/tokens-build.php      # tokens.json -> build/tokens.css + theme.json fragment
+php bin/demo-build.php         # demo assets
+```
+
+Then symlink or copy the folder into `wp-content/plugins/` and activate.
 
 ### Try the token propagation
 Move the sliders in `demo/index.html`: change `--wpds-radius-card` once and all three

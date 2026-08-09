@@ -43,7 +43,15 @@ class RegistryTest extends TestCase {
 		$this->assertArrayHasKey( 'wpds/button', $components );
 		$this->assertArrayHasKey( 'wpds/card', $components );
 		$this->assertArrayHasKey( 'wpds/service-card', $components );
-		$this->assertCount( 3, $components, 'Scope is locked to three components for this phase.' );
+
+		// Count against the filesystem rather than a literal. A hard-coded number here
+		// would have to be edited for every new component — which is exactly the kind of
+		// per-component chore the library phase is supposed to eliminate.
+		$this->assertCount(
+			count( glob( WPDS_DIR . 'src/components/*', GLOB_ONLYDIR ) ),
+			$components,
+			'Every component directory should have produced a registered component.'
+		);
 		$this->assertSame( array(), Diagnostics::errors(), 'Shipped components must register without diagnostics.' );
 	}
 

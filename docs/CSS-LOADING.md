@@ -9,7 +9,7 @@ how that is achieved, what is measured, and what is deliberately left alone.
 
 | Layer | What it is | When it loads | Size today |
 |---|---|---|---|
-| **Tokens** | `build/tokens.css` — the `:root` custom-property layer | Every page | 3.2 KB |
+| **Tokens** | `build/tokens.css` — the `:root` custom-property layer | Every page | 4.7 KB |
 | **Component CSS** | each component's `component.css` | Only when that component is on the page | 1–3 KB each |
 | **Variant CSS** | compiled token overrides from `variants.json` | With its component, as inline CSS on the same handle | a few hundred bytes |
 
@@ -17,7 +17,7 @@ how that is achieved, what is measured, and what is deliberately left alone.
 
 The token layer loads everywhere, including on pages with no WPDS components. It has
 to: a theme, another plugin, or a later-rendered component may reference a token, and
-per-page subsetting would break the "one change, everywhere" guarantee. At 3.2 KB
+per-page subsetting would break the "one change, everywhere" guarantee. At 4.7 KB
 that is a cheap constant.
 
 ### Component CSS is per-component
@@ -95,23 +95,24 @@ Twenty Twenty-Four inlines its own global styles into the document, so those byt
 land in the HTML rather than in a stylesheet request. The WPDS column counts
 everything WPDS contributes, linked or inlined.
 
-| Page | WPDS CSS | Handles loaded |
+| Page | WPDS CSS | Components' CSS loaded |
 |---|---|---|
-| Empty page | 3.2 KB | `wpds-tokens` |
-| 1 Service Card | 7.9 KB | tokens, service-card, **button** (composition) |
-| 3 Service Cards | 7.9 KB | same |
-| 10 Service Cards | 7.9 KB | same |
-| 50 Service Cards | 7.9 KB | same |
-| 1 Button only | 5.3 KB | tokens, button — **no service-card CSS** |
-| All three components | 9.2 KB | tokens, card, service-card, button |
+| Empty page | 4.7 KB | tokens only |
+| 1 Service Card | 9.4 KB | 2 of 14 — service-card + **button** (composition) |
+| 3 Service Cards | 9.4 KB | 2 of 14 |
+| 10 Service Cards | 9.4 KB | 2 of 14 |
+| 50 Service Cards | 9.4 KB | 2 of 14 |
+| 1 Button only | 6.8 KB | 1 of 14 — **no service-card CSS** |
+| Hero + 3 Service Cards + CTA | 14.8 KB | 7 of 14 (composition resolved) |
+| Every component in the library | 24.8 KB | 14 of 14 |
 
 Three properties this establishes:
 
-1. **Flat in instance count.** 1 card and 50 cards cost the same 7.9 KB. Component
+1. **Flat in instance count.** 1 card and 50 cards cost the same 9.4 KB. Component
    CSS is per-component, not per-instance.
-2. **Proportional to components used, not library size.** The Button-only page never
-   sees Service Card's stylesheet. A page using 3 of a 50-component library will
-   still load 3 components' CSS.
+2. **Proportional to components used, not library size.** The Button-only page loads
+   6.8 KB of a 24.8 KB library and never sees Service Card's stylesheet. Growing the
+   library from 3 components to 14 did not change what that page costs.
 3. **Composition is visible and directional.** Service Card pages pull Button's CSS;
    Button pages do not pull Service Card's.
 
@@ -154,7 +155,7 @@ dynamic components render in PHP. Asserted by
 | Idea | Saving | Why not |
 |---|---|---|
 | Prune unused variant CSS | a few hundred bytes | Requires knowing which variants a page uses before styles are enqueued. Real complexity, unreal saving. |
-| Subset tokens per page | ~1–2 KB | Breaks the global-token guarantee for anything rendered later in the page. |
+| Subset tokens per page | ~2 KB of 4.7 KB | Breaks the global-token guarantee for anything rendered later in the page. |
 | Concatenate component CSS | one request | Core already inlines these files; concatenating would *increase* bytes on pages using few components. |
 
 Numbers first. See [`PERFORMANCE.md`](PERFORMANCE.md) for the full baseline and the

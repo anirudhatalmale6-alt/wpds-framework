@@ -11,38 +11,39 @@ edited and nothing re-saved.
 - 🔗 Composition: components declare `uses`, and the framework resolves assets transitively
 - 🔀 Static *or* dynamic rendering per component, by an explicit decision rule
 - ⚡ Zero React on the front end; PHP render plus on-demand token CSS
-- 🧪 125 unit tests + 27 end-to-end tests, and CI on every push
+- 🧪 323 unit tests + end-to-end tests, and CI on every push
 - ♿ WCAG 2.1 AA target, verified with axe-core · 🔒 WordPress security practices
 - 🆓 GPL-2.0-or-later, SemVer, a documented public API and deprecation policy
 - 🚫 No theme dependency
 
 ## Status
 
-**v0.3.0 — framework stabilisation.** The core contract is locked and covered by
-tests; the component library comes next.
+**v0.4.0 — component library.** WPDS Core and its public API are in a
+[stable phase](docs/STABILITY.md); the library is growing on top of them.
+
+14 components, built against the 0.3.0 contract without redesigning it. The public
+API did not grow at all in this release — see [Stability](docs/STABILITY.md) for
+what that claim is worth and the three additive changes that were needed.
 
 - **Documentation index:** [`docs/`](docs/README.md)
-- **Start here:** [Getting Started](docs/GETTING-STARTED.md) · [Architecture](ARCHITECTURE.md)
+- **Start here:** [Getting Started](docs/GETTING-STARTED.md) · [Stability](docs/STABILITY.md) · [Architecture](ARCHITECTURE.md)
+- **The library:** [Components](docs/COMPONENTS.md)
 - **Build something:** [Creating a Component](docs/CREATING-A-COMPONENT.md) · [Component Manifest](docs/COMPONENT-MANIFEST.md)
 - **Depend on it:** [Public API](docs/PUBLIC-API.md) · [Versioning](docs/VERSIONING.md) · [Hooks](docs/HOOKS.md)
 - **Evidence:** [Stabilisation Report](docs/STABILIZATION-REPORT.md) · [Testing](docs/TESTING.md) · [Performance](docs/PERFORMANCE.md) · [CSS Loading](docs/CSS-LOADING.md)
 
 ### Components
 
-Three, deliberately. Between them they exercise static rendering, dynamic rendering,
-variants, content, structure, tokens, composition, asset dependencies and the icon
-registry — the entire contract, with nothing redundant.
+**Primitives:** Container, Heading, Text, Icon, Badge, Button, Card
+**Composed:** CTA, Feature List, Hero, Pricing Card, Service Card, Testimonial, FAQ
 
-| Component | Rendering | Demonstrates |
-|---|---|---|
-| **Button** | static | Variants, structure options, being composed into others |
-| **Card** | static | `InnerBlocks` container, variant token overrides |
-| **Service Card** | dynamic | Server-side render, icon registry, composition (`uses: wpds/button`) |
+Nine are static and five are dynamic, by one rule applied per component. Full
+reference, options and the composition graph: [Components](docs/COMPONENTS.md).
 
 ## Install
 
 **From the ZIP** (no build step): WordPress → Plugins → Add New → Upload Plugin →
-`wpds-framework-0.3.0.zip` → Install Now → Activate. Requires WordPress 6.4+ and
+`wpds-framework-0.4.0.zip` → Install Now → Activate. Requires WordPress 6.4+ and
 PHP 7.4+.
 
 **From source:**
@@ -80,7 +81,7 @@ That is asserted on a real WordPress by
 php bin/lint-php.php     # syntax, every PHP file
 php bin/lint.php         # tokens, manifests, variants, CSS consistency
 ./vendor/bin/phpcs       # WordPress Coding Standards
-./vendor/bin/phpunit     # 125 unit tests
+./vendor/bin/phpunit     # 323 unit tests, incl. the contract conformance suite
 npm run lint:js
 npx playwright test      # 27 end-to-end tests, needs a running WordPress
 ```
@@ -88,11 +89,20 @@ npx playwright test      # 27 end-to-end tests, needs a running WordPress
 CI runs all of it on every push, plus a PHP 7.4–8.4 syntax matrix and a staleness
 check on the generated token CSS.
 
+## Adding a component
+
+```bash
+php bin/new-component.php wpds/steps --uses=wpds/icon
+```
+
+The generator writes the six files already wired to the contract. There is no
+registration step — both the PHP registry and the editor bundle discover
+`src/components` — and the conformance suite covers your component the moment the
+files exist.
+
 ## Contributing
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md). Note the scope rule: **new components are
-not being accepted yet.** The library grows once the core contract has settled; until
-then the most valuable contributions are tests, documentation and core fixes.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Licence
 

@@ -48,23 +48,26 @@ staleness check on the generated token CSS.
 
 ## Scope
 
-**The component library is deliberately small.** Button, Card and Service Card
-between them exercise static rendering, dynamic rendering, variants, content,
-structure, tokens, composition, asset dependencies and the icon registry. Until the
-core contract is settled, new components are not accepted — a fourth component that
-uses only mechanisms the first three already cover adds maintenance and proves
-nothing.
+**The core is in a stable phase; the library is open.** See
+[`docs/STABILITY.md`](docs/STABILITY.md).
 
-Preferred contributions, roughly in order:
+New components are welcome. Start with the generator:
 
-1. Bug fixes with a failing test that the fix turns green.
-2. Tests for behaviour that is currently only asserted by hand.
-3. Documentation that answers a question you actually had.
-4. Core improvements that make components simpler to write.
-5. New components — once the library phase opens.
+```bash
+php bin/new-component.php wpds/steps --uses=wpds/icon
+```
 
-If you want to build components now, ship them from your own plugin. That path is
-supported, documented, and identical to the one first-party components use.
+Before proposing one, two questions worth answering in the pull request:
+
+1. **What does it demonstrate that the existing fourteen do not?** A component that
+   only recombines mechanisms already covered adds maintenance for nothing.
+2. **Should it compose, or stand alone?** Testimonial composes nothing on purpose.
+   Composition is for markup you would otherwise duplicate, not a goal in itself.
+
+Changes to the CORE are held to a higher bar, because the contract is stable and
+fourteen components depend on it. A core change should be additive, and should be
+motivated by a real component that could not be built without it — the way
+`design.providesTokens` came out of building Hero, not out of a design session.
 
 ---
 

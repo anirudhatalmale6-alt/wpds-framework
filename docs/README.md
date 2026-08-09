@@ -11,7 +11,9 @@ please report it.
 | Document | What it covers |
 |---|---|
 | [Getting Started](GETTING-STARTED.md) | Install, and the five-minute demonstration of the core idea |
+| [Stability](STABILITY.md) | What is stable, what is still growing, and the evidence |
 | [Architecture](../ARCHITECTURE.md) | The full specification: core subsystems, contracts, decisions |
+| [Components](COMPONENTS.md) | All 14 components, their options and the composition graph |
 
 ## Building components
 

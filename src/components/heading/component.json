@@ -1,0 +1,81 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/heading",
+  "title": "Heading",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "content": {
+    "text": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    }
+  },
+  "structure": {
+    "level": {
+      "type": "enum",
+      "options": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "h6"
+      ],
+      "default": "h2"
+    },
+    "size": {
+      "type": "enum",
+      "options": [
+        "display",
+        "heading",
+        "subheading",
+        "title"
+      ],
+      "default": "heading"
+    },
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "muted",
+        "accent"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-heading",
+      "--wpds-font-heading",
+      "--wpds-font-size-display",
+      "--wpds-font-size-heading",
+      "--wpds-font-size-subheading",
+      "--wpds-font-size-title"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "heading"
+  }
+}

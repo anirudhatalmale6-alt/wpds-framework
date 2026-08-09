@@ -25,7 +25,7 @@
 define( 'ABSPATH', __DIR__ . '/' );
 define( 'WPDS_DIR', dirname( __DIR__ ) . '/' );
 define( 'WPDS_URL', 'http://example.test/wp-content/plugins/wpds-framework/' );
-define( 'WPDS_VERSION', '0.3.0' );
+define( 'WPDS_VERSION', '0.4.0' );
 
 /* ---------------------------------------------------------------- hooks --- */
 

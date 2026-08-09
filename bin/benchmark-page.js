@@ -39,11 +39,54 @@ const SCENARIOS = [
 		blocks: () => [ [ 'wpds/button', { text: 'Only me', url: '#' } ] ],
 	},
 	{
-		name: 'All three components',
+		name: 'All three original components',
 		blocks: () => [
 			[ 'wpds/button', { text: 'Button', url: '#' } ],
 			[ 'wpds/card', {} ],
 			...card( 1 ),
+		],
+	},
+	{
+		// The number that matters as the library grows: a realistic page uses a few
+		// components out of many, and must not pay for the ones it does not use.
+		name: 'Realistic page (Hero + 3 Service Cards + CTA)',
+		blocks: () => [
+			[
+				'wpds/hero',
+				{
+					heading: 'A realistic page',
+					subheading: 'Composed from the library.',
+					buttonText: 'Get started',
+					buttonUrl: '#',
+				},
+			],
+			...card( 3 ),
+			[
+				'wpds/cta',
+				{ heading: 'Ready?', buttonText: 'Start', buttonUrl: '#' },
+			],
+		],
+	},
+	{
+		name: 'Every component in the library',
+		blocks: () => [
+			[ 'wpds/hero', { heading: 'All' } ],
+			[ 'wpds/container', {} ],
+			[ 'wpds/heading', { text: 'Heading' } ],
+			[ 'wpds/text', { text: 'Text' } ],
+			[ 'wpds/icon', { name: 'star' } ],
+			[ 'wpds/badge', { text: 'Badge' } ],
+			[ 'wpds/button', { text: 'Button', url: '#' } ],
+			[ 'wpds/card', {} ],
+			...card( 1 ),
+			[ 'wpds/cta', { heading: 'CTA' } ],
+			[
+				'wpds/feature-list',
+				{ items: [ { icon: 'check', text: 'One' } ] },
+			],
+			[ 'wpds/pricing-card', { planName: 'Pro', price: '$29' } ],
+			[ 'wpds/testimonial', { quote: 'Quote', author: 'Author' } ],
+			[ 'wpds/faq', { items: [ { question: 'Q', answer: 'A' } ] } ],
 		],
 	},
 ];

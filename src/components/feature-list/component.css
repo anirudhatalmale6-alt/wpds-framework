@@ -1,0 +1,34 @@
+/**
+ * Feature List — semantic tokens only.
+ *
+ * Each row composes an Icon. This stylesheet lays the rows out; it does not restyle
+ * the icons, because that is Icon's job and forking it here would mean a change to
+ * Icon stopped reaching feature lists.
+ */
+
+.wpds-feature-list {
+	display: grid;
+	gap: var(--wpds-space-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+}
+
+/* STRUCTURE: columns. Single column below the breakpoint regardless of the choice —
+   a three-column feature list on a phone is unreadable. */
+@media (min-width: 40em) {
+	.wpds-feature-list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.wpds-feature-list--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.wpds-feature-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wpds-space-stack);
+	font-size: var(--wpds-font-size-body);
+	line-height: 1.5;
+}
+
+.wpds-feature-list--compact { gap: var(--wpds-space-stack); }

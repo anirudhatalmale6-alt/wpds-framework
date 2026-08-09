@@ -1,0 +1,39 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/heading",
+  "title": "Heading",
+  "category": "wpds-cards",
+  "description": "A token-driven heading. Semantic level and visual size are chosen independently.",
+  "textdomain": "wpds",
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "level": {
+      "type": "string",
+      "default": "h2"
+    },
+    "size": {
+      "type": "string",
+      "default": "heading"
+    },
+    "align": {
+      "type": "string",
+      "default": "start"
+    },
+    "variant": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

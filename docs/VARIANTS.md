@@ -119,6 +119,23 @@ months because nothing is obviously broken.
 
 ---
 
+## A variant may only repoint a declared token
+
+*Added in 0.4.0.*
+
+Every token a variant repoints must appear in the manifest — in `design.tokens` if
+the component consumes it, or in `design.providesTokens` if it sets it for the
+components nested inside it.
+
+```
+fixture/typo — Variant "loud" repoints "--wpds-color-primry", which the manifest
+declares neither in design.tokens nor in design.providesTokens.
+```
+
+Before this rule a mistyped token name compiled happily into a custom property that
+nothing read. The variant appeared to work, the class was applied, and nothing
+changed — the worst kind of failure, because there is nothing to notice.
+
 ## Values are sanitised
 
 Every variant token value passes through `Component_API::safe_css_value()`. A value

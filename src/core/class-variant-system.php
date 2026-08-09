@@ -114,6 +114,26 @@ class Variant_System {
 						$slug,
 						$token
 					);
+					continue;
+				}
+
+				/*
+				 * A variant may only repoint a token the component DECLARES — either one
+				 * it consumes (`design.tokens`) or one it sets for the components nested
+				 * inside it (`design.providesTokens`). Without this, a typo in a variant
+				 * emits a custom property nothing reads, which looks like it works and
+				 * does nothing at all.
+				 */
+				$declared = array_merge(
+					isset( $manifest['design']['tokens'] ) ? (array) $manifest['design']['tokens'] : array(),
+					isset( $manifest['design']['providesTokens'] ) ? (array) $manifest['design']['providesTokens'] : array()
+				);
+				if ( $declared && ! in_array( $token, $declared, true ) ) {
+					$errors[] = sprintf(
+						'Variant "%s" repoints "%s", which the manifest declares neither in design.tokens nor in design.providesTokens.',
+						$slug,
+						$token
+					);
 				}
 			}
 		}

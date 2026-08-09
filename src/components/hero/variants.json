@@ -1,0 +1,19 @@
+{
+  "component": "wpds/hero",
+  "base": ".wpds-hero",
+  "variants": {
+    "default": {},
+    "surface": {
+      "tokens": {
+        "--wpds-color-surface": "var(--wpds-color-surface-subtle)"
+      }
+    },
+    "contrast": {
+      "tokens": {
+        "--wpds-color-surface": "var(--wpds-color-primary)",
+        "--wpds-color-text": "var(--wpds-color-on-primary)",
+        "--wpds-color-heading": "var(--wpds-color-on-primary)"
+      }
+    }
+  }
+}

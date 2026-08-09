@@ -1,44 +1,68 @@
 /**
- * WPDS editor bundle — registers all first-party components in the block editor.
+ * WPDS editor bundle — registers every component's editor UI.
  *
- * One compiled bundle (build/index.js) is enqueued in the editor by PHP. Each block
- * is ALSO registered server-side (from its block.json) so attributes + dynamic render
- * work; here we supply the editor-only `edit` (and `save` for static components).
+ * Components are DISCOVERED, not listed. Adding a component means adding a folder;
+ * this file never changes. That is the same property the PHP side already has
+ * (`Registry::register_directory()`), and it is half of what makes adding the 50th
+ * component the same work as adding the 4th — a hand-maintained import list is
+ * exactly the kind of thing that silently goes stale.
+ *
+ * Each component folder contributes:
+ *   block.json  — the block descriptor (required)
+ *   edit.js     — the editor UI (required)
+ *   save.js     — saved markup for STATIC components; absent for dynamic ones,
+ *                 which save attributes only and render through render.php
  */
 import { registerBlockType } from '@wordpress/blocks';
 
-import buttonMeta from './components/button/block.json';
-import buttonEdit from './components/button/edit.js';
-import buttonSave from './components/button/save.js';
-
-import cardMeta from './components/card/block.json';
-import cardEdit from './components/card/edit.js';
-import cardSave from './components/card/save.js';
-
-import serviceMeta from './components/service-card/block.json';
-import serviceEdit from './components/service-card/edit.js';
+const metadata = require.context( './components', true, /\/block\.json$/ );
+const edits = require.context( './components', true, /\/edit\.js$/ );
+const saves = require.context( './components', true, /\/save\.js$/ );
 
 const icon = 'layout';
 
-registerBlockType( buttonMeta.name, {
-	...buttonMeta,
-	icon,
-	edit: buttonEdit,
-	save: buttonSave,
-} );
+/**
+ * The folder a matched module lives in, e.g. './button/block.json' → 'button'.
+ *
+ * @param {string} key require.context key.
+ * @return {string} Folder name.
+ */
+function folderOf( key ) {
+	return key.split( '/' )[ 1 ];
+}
 
-registerBlockType( cardMeta.name, {
-	...cardMeta,
-	icon,
-	edit: cardEdit,
-	save: cardSave,
-} );
+const saveByFolder = saves.keys().reduce( ( map, key ) => {
+	map[ folderOf( key ) ] = saves( key ).default;
+	return map;
+}, {} );
 
-// Service Card is DYNAMIC: the server (render.php) produces the frontend markup,
-// so the block saves no markup (save returns null).
-registerBlockType( serviceMeta.name, {
-	...serviceMeta,
-	icon,
-	edit: serviceEdit,
-	save: () => null,
+const editByFolder = edits.keys().reduce( ( map, key ) => {
+	map[ folderOf( key ) ] = edits( key ).default;
+	return map;
+}, {} );
+
+metadata.keys().forEach( ( key ) => {
+	const folder = folderOf( key );
+	const edit = editByFolder[ folder ];
+
+	if ( ! edit ) {
+		// Loud in development, harmless in production: a component with no editor
+		// UI would otherwise register and then render an empty box in the canvas.
+		// eslint-disable-next-line no-console
+		console.error(
+			`WPDS: ${ folder } has a block.json but no edit.js; skipping.`
+		);
+		return;
+	}
+
+	const block = metadata( key );
+
+	registerBlockType( block.name, {
+		...block,
+		icon,
+		edit,
+		// A dynamic component ships no save.js: the server renders it, so the block
+		// saves attributes only.
+		save: saveByFolder[ folder ] || ( () => null ),
+	} );
 } );

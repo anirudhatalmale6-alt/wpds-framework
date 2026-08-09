@@ -180,6 +180,32 @@ property on the wrapper.
 **Default to an empty `instanceOverrides` list.** Every entry is a small hole in the
 design system, and holes do not close on their own.
 
+#### `design.providesTokens` — tokens set for descendants
+
+*Added in 0.4.0.*
+
+```json
+"design": {
+  "tokens": [ "--wpds-color-surface", "--wpds-color-text" ],
+  "providesTokens": [ "--wpds-color-heading" ]
+}
+```
+
+Tokens this component repoints **for the components nested inside it**, rather than
+consuming itself. Hero's `contrast` variant sets `--wpds-color-heading` so the
+Heading inside it inverts; Hero's own stylesheet never reads that token.
+
+Without this key such a token has nowhere honest to live: listing it in `tokens`
+makes the manifest claim a dependency the CSS does not have, and leaving it out
+means a variant silently repoints something the manifest never mentions.
+
+A token may be in `tokens` **or** `providesTokens`, not both — it is either one this
+component reads, or one it sets for its descendants.
+
+**A variant may only repoint a token that appears in one of the two lists.** A typo
+in a variant used to emit a custom property nothing reads, which looks like it works
+and does nothing at all.
+
 ### `behavior` — declarative capabilities
 
 ```json

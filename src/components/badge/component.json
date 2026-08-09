@@ -1,0 +1,53 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/badge",
+  "title": "Badge",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "content": {
+    "text": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    }
+  },
+  "structure": {
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "primary",
+        "success",
+        "warning",
+        "danger"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-surface-subtle",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-size-sm",
+      "--wpds-radius-badge",
+      "--wpds-space-badge-x",
+      "--wpds-space-badge-y"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "text"
+  }
+}

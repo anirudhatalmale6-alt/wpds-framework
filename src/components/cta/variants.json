@@ -1,0 +1,19 @@
+{
+  "component": "wpds/cta",
+  "base": ".wpds-cta",
+  "variants": {
+    "default": {},
+    "primary": {
+      "tokens": {
+        "--wpds-color-surface": "var(--wpds-color-primary-soft)",
+        "--wpds-color-border": "var(--wpds-color-primary)"
+      }
+    },
+    "minimal": {
+      "tokens": {
+        "--wpds-color-border": "transparent",
+        "--wpds-space-card": "var(--wpds-space-3)"
+      }
+    }
+  }
+}

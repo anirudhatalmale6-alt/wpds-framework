@@ -1,0 +1,92 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/hero",
+  "title": "Hero",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "uses": [
+    "wpds/container",
+    "wpds/heading",
+    "wpds/text",
+    "wpds/button"
+  ],
+  "content": {
+    "heading": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "subheading": {
+      "type": "string",
+      "control": "textarea",
+      "default": ""
+    },
+    "buttonText": {
+      "type": "string",
+      "control": "text",
+      "default": "Get started"
+    },
+    "buttonUrl": {
+      "type": "string",
+      "control": "url",
+      "default": "#"
+    }
+  },
+  "structure": {
+    "width": {
+      "type": "enum",
+      "options": [
+        "content",
+        "wide",
+        "full"
+      ],
+      "default": "content"
+    },
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center"
+      ],
+      "default": "center"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "surface",
+        "contrast"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-surface",
+      "--wpds-color-text",
+      "--wpds-space-gap",
+      "--wpds-space-section"
+    ],
+    "providesTokens": [
+      "--wpds-color-heading"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "a11y": {
+    "role": "region"
+  }
+}

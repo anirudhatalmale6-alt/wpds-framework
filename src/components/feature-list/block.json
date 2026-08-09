@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/feature-list",
+  "title": "Feature List",
+  "category": "wpds-cards",
+  "description": "A list of features, each with an icon resolved from the WPDS registry at render time.",
+  "textdomain": "wpds",
+  "attributes": {
+    "items": {
+      "type": "array",
+      "default": []
+    },
+    "columns": {
+      "type": "string",
+      "default": "1"
+    },
+    "variant": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

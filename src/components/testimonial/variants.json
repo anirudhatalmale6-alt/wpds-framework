@@ -1,0 +1,20 @@
+{
+  "component": "wpds/testimonial",
+  "base": ".wpds-testimonial",
+  "variants": {
+    "default": {},
+    "elevated": {
+      "tokens": {
+        "--wpds-shadow-card": "var(--wpds-shadow-3)",
+        "--wpds-color-border": "transparent"
+      }
+    },
+    "minimal": {
+      "tokens": {
+        "--wpds-shadow-card": "none",
+        "--wpds-color-border": "transparent",
+        "--wpds-space-card": "var(--wpds-space-3)"
+      }
+    }
+  }
+}

@@ -2,6 +2,100 @@
 
 All notable changes to WPDS are documented here. Format: Keep a Changelog; SemVer.
 
+## [0.4.0] — 2026-08-09 — Component library
+
+The first library release. **The core did not change shape**: every component below
+was built against the 0.3.0 contract exactly as documented, using the same manifest,
+the same validation, the same composition mechanism and the same rendering rule.
+That was the point of the milestone — three additive changes were needed and are
+listed under *Changed*, but nothing was redesigned.
+
+WPDS Core and its public API are now in a **stable phase**. See
+[`docs/STABILITY.md`](docs/STABILITY.md).
+
+### Added — components (11 new, 14 total)
+
+Tier 1, primitives with no dependencies:
+
+| Component | Rendering | Notes |
+|---|---|---|
+| **Container** | static | Width, rhythm and gap. Owns no look of its own. |
+| **Heading** | static | Level and visual size are chosen independently. |
+| **Text** | static | Size and tone as bounded choices. |
+| **Icon** | dynamic | Resolves a name against the live icon registry. |
+| **Badge** | static | Five status variants; one rule plus token overrides. |
+
+Tier 2, composed from tier 1 via `uses`:
+
+| Component | Rendering | Composes |
+|---|---|---|
+| **CTA** | static | Heading, Text, Button |
+| **Feature List** | dynamic | Icon |
+| **Hero** | static | Container, Heading, Text, Button |
+| **Pricing Card** | dynamic | Badge, Feature List, Icon, Button |
+| **Testimonial** | static | nothing — not every component should compose |
+| **FAQ** | dynamic | Icon; native `<details>`/`<summary>`, no JavaScript |
+
+The Hero → Container → Button and Pricing Card → Badge / Feature List / Button
+chains from the brief now exist as real components rather than fixtures.
+
+### Added — the machinery that makes component #50 the same work as #4
+
+- **Contract conformance suite** (`tests/phpunit/ContractConformanceTest.php`).
+  Parameterised over **every registered component** rather than naming any of them:
+  manifest validity, identity consistency across three files, the design lock in
+  both `component.json` and `block.json`, block attributes matching the compiled
+  manifest, semantic-tokens-only CSS, declared tokens matching actual usage, no
+  hard-coded design values, variant conformance, composition resolving, escaping in
+  dynamic renderers, and rendered markup carrying no design values. **Add a
+  component and it is covered the moment it exists.** No new test file, no checklist.
+- **A check that would have caught the 0.2.1 defect at authoring time**: if a
+  component's markup contains another component's class, it must declare that
+  component in `uses`.
+- **Component generator** (`bin/new-component.php`). Scaffolds the six files already
+  wired to the contract. Its output passes the lint and the conformance suite
+  unmodified — verified as part of the release.
+- **The editor bundle discovers components** instead of importing them by hand.
+  `src/index.js` never changes when a component is added, matching what
+  `Registry::register_directory()` already did on the PHP side.
+
+### Added — tokens
+
+14 semantic tokens for the new components (status colours, a soft primary tint, the
+heading type scale, icon sizes, layout widths, section rhythm, badge spacing) and
+their primitives. All follow the existing naming rules; the lint enforces it.
+
+Six icons: `chevron`, `plus`, `quote`, `zap`, `users`, plus the existing set.
+
+### Changed — three additive contract changes, no redesign
+
+- **`design.providesTokens`** (new, optional). Tokens a component repoints *for its
+  descendants* rather than consuming itself. Hero's `contrast` variant sets
+  `--wpds-color-heading` so the Heading inside it inverts; Hero's own stylesheet
+  never reads it. Before this key such a token had nowhere honest to live: listing
+  it in `tokens` makes the manifest claim a dependency the CSS does not have, and
+  omitting it means a variant silently repoints something the manifest never
+  mentions. Surfaced by building Hero, not by theorising.
+- **A variant may only repoint a token the component declares** — in `tokens` or in
+  `providesTokens`. A typo in a variant used to emit a custom property nothing
+  reads, which looks like it works and does nothing at all.
+- **Token name collisions are rejected.** A primitive and a semantic token that
+  flatten to the same custom property (`primitives.width.content` and
+  `semantic.width-content` both emit `--wpds-width-content`) now fail validation
+  instead of letting the second declaration silently win. Found while adding the
+  layout width tokens.
+
+### Changed — other
+
+- `RegistryTest` counts components against the filesystem rather than a literal, so
+  adding a component no longer means editing a test.
+- The manifest's `validate_manifest()` normalises `design` defensively, since it is
+  public API and is legitimately called on a hand-built array.
+
+### Fixed
+
+- `bin/new-component.php` used `$title`, which collides with a WordPress global.
+
 ## [0.3.0] — 2026-08-09 — Framework stabilisation
 
 The API-stabilisation milestone. No new components: Button, Card and Service Card

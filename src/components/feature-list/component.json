@@ -1,0 +1,60 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/feature-list",
+  "title": "Feature List",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "uses": [
+    "wpds/icon"
+  ],
+  "content": {
+    "items": {
+      "type": "array",
+      "control": "repeater",
+      "default": []
+    }
+  },
+  "structure": {
+    "columns": {
+      "type": "enum",
+      "options": [
+        "1",
+        "2",
+        "3"
+      ],
+      "default": "1"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "compact"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-size-body",
+      "--wpds-space-gap",
+      "--wpds-space-stack"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "list"
+  }
+}

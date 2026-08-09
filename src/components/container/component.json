@@ -1,0 +1,54 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/container",
+  "title": "Container",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "content": {},
+  "structure": {
+    "width": {
+      "type": "enum",
+      "options": [
+        "content",
+        "wide",
+        "full"
+      ],
+      "default": "wide"
+    },
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-space-gap",
+      "--wpds-space-section",
+      "--wpds-width-content",
+      "--wpds-width-wide"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "a11y": {
+    "role": "group"
+  }
+}

@@ -132,6 +132,7 @@ class Component_API {
 
 		$manifest['design'] += array(
 			'tokens'            => array(),
+			'providesTokens'    => array(),
 			'instanceOverrides' => array(),
 		);
 
@@ -153,6 +154,21 @@ class Component_API {
 	 */
 	public function validate_manifest( array $manifest, $dir = '' ) {
 		$errors = array();
+
+		// Callers normally pass a normalised manifest, but validate_manifest() is public
+		// API and is legitimately called on a hand-built array. Fill in the design keys
+		// so the checks below can read them without guarding every access.
+		$manifest['design'] = isset( $manifest['design'] ) && is_array( $manifest['design'] )
+			? $manifest['design'] + array(
+				'tokens'            => array(),
+				'providesTokens'    => array(),
+				'instanceOverrides' => array(),
+			)
+			: array(
+				'tokens'            => array(),
+				'providesTokens'    => array(),
+				'instanceOverrides' => array(),
+			);
 
 		// --- Identity -------------------------------------------------------
 		if ( '' === $manifest['name'] ) {
@@ -263,6 +279,36 @@ class Component_API {
 				$errors[] = sprintf(
 					'Invalid design token "%s". Tokens are namespaced custom properties, e.g. "--wpds-radius-card".',
 					is_scalar( $token ) ? (string) $token : gettype( $token )
+				);
+			}
+		}
+
+		/*
+		 * `providesTokens` — tokens this component repoints FOR ITS DESCENDANTS rather
+		 * than consuming itself. A Hero with a contrast variant sets --wpds-color-heading
+		 * so the Heading inside it inverts; the Hero's own stylesheet never reads it.
+		 *
+		 * Without this key such a token has nowhere honest to live: putting it in
+		 * `tokens` makes the manifest claim a dependency the CSS does not have, and
+		 * leaving it out entirely means a variant silently repoints something the
+		 * manifest never mentions.
+		 */
+		if ( ! is_array( $manifest['design']['providesTokens'] ) ) {
+			$errors[]                             = '"design.providesTokens" must be an array of token names.';
+			$manifest['design']['providesTokens'] = array();
+		}
+		foreach ( $manifest['design']['providesTokens'] as $token ) {
+			if ( ! is_string( $token ) || ! preg_match( self::TOKEN_PATTERN, $token ) ) {
+				$errors[] = sprintf(
+					'Invalid entry in "design.providesTokens" (%s). Must be a "--wpds-*" token name.',
+					is_scalar( $token ) ? (string) $token : gettype( $token )
+				);
+				continue;
+			}
+			if ( in_array( $token, $manifest['design']['tokens'], true ) ) {
+				$errors[] = sprintf(
+					'"%s" is in both "design.tokens" and "design.providesTokens". A token is either one this component reads, or one it sets for its descendants.',
+					$token
 				);
 			}
 		}

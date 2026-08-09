@@ -1,0 +1,31 @@
+{
+  "component": "wpds/badge",
+  "base": ".wpds-badge",
+  "variants": {
+    "default": {},
+    "primary": {
+      "tokens": {
+        "--wpds-color-surface-subtle": "var(--wpds-color-primary-soft)",
+        "--wpds-color-text": "var(--wpds-color-primary)"
+      }
+    },
+    "success": {
+      "tokens": {
+        "--wpds-color-surface-subtle": "var(--wpds-color-success-soft)",
+        "--wpds-color-text": "var(--wpds-color-success)"
+      }
+    },
+    "warning": {
+      "tokens": {
+        "--wpds-color-surface-subtle": "var(--wpds-color-warning-soft)",
+        "--wpds-color-text": "var(--wpds-color-warning)"
+      }
+    },
+    "danger": {
+      "tokens": {
+        "--wpds-color-surface-subtle": "var(--wpds-color-danger-soft)",
+        "--wpds-color-text": "var(--wpds-color-danger)"
+      }
+    }
+  }
+}

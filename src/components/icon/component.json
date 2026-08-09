@@ -1,0 +1,66 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/icon",
+  "title": "Icon",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "content": {
+    "name": {
+      "type": "string",
+      "control": "icon",
+      "default": "star"
+    },
+    "label": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    }
+  },
+  "structure": {
+    "size": {
+      "type": "enum",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "soft",
+        "solid"
+      ],
+      "default": "soft"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-on-primary",
+      "--wpds-color-primary",
+      "--wpds-color-primary-soft",
+      "--wpds-icon-size",
+      "--wpds-icon-size-lg",
+      "--wpds-icon-size-sm",
+      "--wpds-radius-button"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "img",
+    "decorativeByDefault": true
+  }
+}

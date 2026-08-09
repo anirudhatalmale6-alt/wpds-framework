@@ -167,6 +167,31 @@ class Token_Engine {
 			}
 		}
 
+		/*
+		 * A primitive and a semantic token must not flatten to the same custom
+		 * property. `primitives.width.content` and `semantic.width-content` both emit
+		 * `--wpds-width-content`, and the second declaration silently wins — so a
+		 * component reading what it believes is a semantic token gets a raw primitive,
+		 * and the layering is broken with nothing to show for it.
+		 */
+		foreach ( $data['primitives'] as $group => $entries ) {
+			if ( ! is_array( $entries ) ) {
+				continue;
+			}
+			foreach ( array_keys( $entries ) as $key ) {
+				$flat = "$group-$key";
+				if ( isset( $data['semantic'][ $flat ] ) ) {
+					$errors[] = sprintf(
+						'Primitive "%s.%s" and semantic token "%s" both emit --wpds-%s. Rename one.',
+						$group,
+						$key,
+						$flat,
+						$flat
+					);
+				}
+			}
+		}
+
 		foreach ( $data['deprecated'] as $old => $spec ) {
 			if ( ! preg_match( self::SEGMENT_PATTERN, (string) $old ) ) {
 				$errors[] = sprintf( 'Invalid deprecated token name "%s".', $old );

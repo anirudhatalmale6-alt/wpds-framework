@@ -1,0 +1,25 @@
+/**
+ * Heading — semantic tokens only.
+ *
+ * Level and size are SEPARATE structure options on purpose. Document outline is an
+ * accessibility concern and visual weight is a design one; tying them together
+ * forces authors to break one to get the other.
+ */
+
+.wpds-heading {
+	margin: 0;
+	font-family: var(--wpds-font-heading);
+	color: var(--wpds-color-heading);
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+/* STRUCTURE: visual size, independent of the heading level. */
+.wpds-heading--display    { font-size: var(--wpds-font-size-display); }
+.wpds-heading--heading    { font-size: var(--wpds-font-size-heading); }
+.wpds-heading--subheading { font-size: var(--wpds-font-size-subheading); }
+.wpds-heading--title      { font-size: var(--wpds-font-size-title); }
+
+/* STRUCTURE: alignment. */
+.wpds-heading--align-center { text-align: center; }
+.wpds-heading--align-end    { text-align: right; }

@@ -14,6 +14,9 @@
   --wpds-color-blue-500: #3b82f6;
   --wpds-color-blue-600: #2563eb;
   --wpds-color-blue-700: #1d4ed8;
+  --wpds-color-green-600: #16a34a;
+  --wpds-color-amber-600: #d97706;
+  --wpds-color-red-600: #dc2626;
   --wpds-space-1: 0.25rem;
   --wpds-space-2: 0.5rem;
   --wpds-space-3: 0.75rem;
@@ -21,6 +24,7 @@
   --wpds-space-5: 1.5rem;
   --wpds-space-6: 2rem;
   --wpds-space-7: 3rem;
+  --wpds-space-8: 4rem;
   --wpds-radius-0: 0px;
   --wpds-radius-1: 4px;
   --wpds-radius-2: 8px;
@@ -38,6 +42,13 @@
   --wpds-size-text-lg: 1.25rem;
   --wpds-size-text-xl: 1.5rem;
   --wpds-size-icon: 2.5rem;
+  --wpds-size-text-2xl: 2rem;
+  --wpds-size-text-3xl: 2.5rem;
+  --wpds-size-icon-sm: 1.5rem;
+  --wpds-size-icon-lg: 3.5rem;
+  --wpds-width-1: 42rem;
+  --wpds-width-2: 64rem;
+  --wpds-width-3: 80rem;
 
   /* --- semantic: the layer components consume --- */
   --wpds-color-primary: var(--wp--preset--color--primary, var(--wpds-color-blue-600));
@@ -69,6 +80,27 @@
   --wpds-shadow-card: var(--wpds-shadow-2);
   --wpds-shadow-card-hover: var(--wpds-shadow-3);
   --wpds-icon-size: var(--wpds-size-icon);
+  --wpds-color-success: var(--wpds-color-green-600);
+  --wpds-color-warning: var(--wpds-color-amber-600);
+  --wpds-color-danger: var(--wpds-color-red-600);
+  --wpds-color-primary-soft: color-mix(in srgb, var(--wpds-color-primary) 12%, transparent);
+  --wpds-color-success-soft: color-mix(in srgb, var(--wpds-color-success) 14%, transparent);
+  --wpds-color-warning-soft: color-mix(in srgb, var(--wpds-color-warning) 16%, transparent);
+  --wpds-color-danger-soft: color-mix(in srgb, var(--wpds-color-danger) 12%, transparent);
+  --wpds-color-heading: var(--wpds-color-text);
+  --wpds-font-size-display: var(--wpds-size-text-3xl);
+  --wpds-font-size-heading: var(--wpds-size-text-2xl);
+  --wpds-font-size-subheading: var(--wpds-size-text-xl);
+  --wpds-icon-size-sm: var(--wpds-size-icon-sm);
+  --wpds-icon-size-lg: var(--wpds-size-icon-lg);
+  --wpds-width-content: var(--wpds-width-1);
+  --wpds-width-wide: var(--wpds-width-2);
+  --wpds-space-section: var(--wpds-space-8);
+  --wpds-space-gap: var(--wpds-space-5);
+  --wpds-radius-badge: var(--wpds-radius-full);
+  --wpds-space-badge-x: var(--wpds-space-3);
+  --wpds-space-badge-y: var(--wpds-space-1);
+  --wpds-space-row-y: var(--wpds-space-3);
 
   /* --- deprecated aliases: still resolve, removed in the release named below --- */
   --wpds-text-title: var(--wpds-font-size-title); /* deprecated since 0.3.0, removed in 1.0.0 */

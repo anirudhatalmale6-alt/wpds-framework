@@ -1,0 +1,40 @@
+/**
+ * CTA — semantic tokens only.
+ *
+ * Composed from Heading, Text and Button, so this stylesheet describes the PANEL and
+ * nothing else. It never restyles the components inside it beyond layout: overriding
+ * their look here would fork them, and the whole point of composition is that a
+ * change to Button reaches every place a button appears.
+ */
+
+.wpds-cta {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	padding: var(--wpds-space-card);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	background: var(--wpds-color-surface);
+}
+
+/* STRUCTURE: alignment. */
+.wpds-cta--align-center { align-items: center; text-align: center; }
+
+/* STRUCTURE: inline puts the copy and the action side by side on wide viewports. */
+.wpds-cta--inline { gap: var(--wpds-space-gap); }
+
+@media (min-width: 48em) {
+	.wpds-cta--inline {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		text-align: left;
+	}
+	.wpds-cta--inline .wpds-cta__copy { flex: 1 1 auto; }
+}
+
+.wpds-cta__copy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+}

@@ -1,0 +1,9 @@
+{
+  "component": "wpds/icon",
+  "base": ".wpds-icon",
+  "variants": {
+    "default": {},
+    "soft": {},
+    "solid": {}
+  }
+}

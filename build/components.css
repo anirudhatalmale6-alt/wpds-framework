@@ -1,3 +1,27 @@
+/* ===== badge ===== */
+/**
+ * Badge — semantic tokens only.
+ *
+ * The base rule reads two tokens; each variant repoints exactly those two. So the
+ * whole component is one rule plus five two-line variants, and a theme changing its
+ * status palette changes every badge on the site.
+ */
+
+.wpds-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-space-badge-y);
+	padding: var(--wpds-space-badge-y) var(--wpds-space-badge-x);
+	border-radius: var(--wpds-radius-badge);
+	font-family: var(--wpds-font-body);
+	font-size: var(--wpds-font-size-sm);
+	font-weight: 600;
+	line-height: 1.2;
+	background: var(--wpds-color-surface-subtle);
+	color: var(--wpds-color-text);
+	white-space: nowrap;
+}
+
 /* ===== button ===== */
 /**
  * Button styles — semantic tokens only. Shared by the standalone Button component
@@ -85,6 +109,359 @@
 
 /* Variant classes are appended by the Variant System (token overrides). */
 
+/* ===== container ===== */
+/**
+ * Container — the layout primitive everything else sits inside.
+ *
+ * Owns width, vertical rhythm and the gap between children. It deliberately owns
+ * NOTHING visual: no background, no border, no shadow. A container that also had a
+ * look would force every component inside it to fight that look.
+ */
+
+.wpds-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-gap);
+	margin-inline: auto;
+	padding-block: var(--wpds-space-section);
+	width: 100%;
+}
+
+/* STRUCTURE: width (per-instance, design-safe). */
+.wpds-container--content { max-width: var(--wpds-width-content); }
+.wpds-container--wide    { max-width: var(--wpds-width-wide); }
+.wpds-container--full    { max-width: none; }
+
+/* STRUCTURE: alignment of the children along the cross axis. */
+.wpds-container--align-center { align-items: center; text-align: center; }
+.wpds-container--align-end    { align-items: flex-end;  text-align: right; }
+
+/* ===== cta ===== */
+/**
+ * CTA — semantic tokens only.
+ *
+ * Composed from Heading, Text and Button, so this stylesheet describes the PANEL and
+ * nothing else. It never restyles the components inside it beyond layout: overriding
+ * their look here would fork them, and the whole point of composition is that a
+ * change to Button reaches every place a button appears.
+ */
+
+.wpds-cta {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	padding: var(--wpds-space-card);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	background: var(--wpds-color-surface);
+}
+
+/* STRUCTURE: alignment. */
+.wpds-cta--align-center { align-items: center; text-align: center; }
+
+/* STRUCTURE: inline puts the copy and the action side by side on wide viewports. */
+.wpds-cta--inline { gap: var(--wpds-space-gap); }
+
+@media (min-width: 48em) {
+	.wpds-cta--inline {
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		text-align: left;
+	}
+	.wpds-cta--inline .wpds-cta__copy { flex: 1 1 auto; }
+}
+
+.wpds-cta__copy {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+}
+
+/* ===== faq ===== */
+/**
+ * FAQ — semantic tokens only.
+ *
+ * Built on native <details>/<summary>. That is a deliberate choice: it is keyboard
+ * accessible, announced correctly by screen readers, works before any script runs,
+ * and keeps the framework's zero-front-end-JavaScript property. A hand-rolled
+ * accordion would need ARIA, focus management and a script to do worse.
+ */
+
+.wpds-faq {
+	display: flex;
+	flex-direction: column;
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+}
+
+.wpds-faq__item {
+	border-bottom: 1px solid var(--wpds-color-border);
+}
+
+.wpds-faq__question {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-space-stack);
+	padding-block: var(--wpds-space-row-y);
+	font-family: var(--wpds-font-heading);
+	font-size: var(--wpds-font-size-title);
+	color: var(--wpds-color-heading);
+	cursor: pointer;
+	list-style: none;
+}
+
+/* Hide the default disclosure triangle; the Icon takes its place. */
+.wpds-faq__question::-webkit-details-marker { display: none; }
+
+.wpds-faq__answer {
+	padding-block-end: var(--wpds-space-row-y);
+	font-size: var(--wpds-font-size-body);
+	line-height: 1.6;
+	margin: 0;
+}
+
+.wpds-faq__item .wpds-icon {
+	transition: transform .2s ease;
+}
+
+.wpds-faq__item[open] .wpds-icon {
+	transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpds-faq__item .wpds-icon { transition: none; }
+}
+
+.wpds-faq--bordered {
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	padding-inline: var(--wpds-space-row-y);
+}
+
+.wpds-faq--bordered .wpds-faq__item:last-child {
+	border-bottom: 0;
+}
+
+/* ===== feature-list ===== */
+/**
+ * Feature List — semantic tokens only.
+ *
+ * Each row composes an Icon. This stylesheet lays the rows out; it does not restyle
+ * the icons, because that is Icon's job and forking it here would mean a change to
+ * Icon stopped reaching feature lists.
+ */
+
+.wpds-feature-list {
+	display: grid;
+	gap: var(--wpds-space-gap);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+}
+
+/* STRUCTURE: columns. Single column below the breakpoint regardless of the choice —
+   a three-column feature list on a phone is unreadable. */
+@media (min-width: 40em) {
+	.wpds-feature-list--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	.wpds-feature-list--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.wpds-feature-list__item {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--wpds-space-stack);
+	font-size: var(--wpds-font-size-body);
+	line-height: 1.5;
+}
+
+.wpds-feature-list--compact { gap: var(--wpds-space-stack); }
+
+/* ===== heading ===== */
+/**
+ * Heading — semantic tokens only.
+ *
+ * Level and size are SEPARATE structure options on purpose. Document outline is an
+ * accessibility concern and visual weight is a design one; tying them together
+ * forces authors to break one to get the other.
+ */
+
+.wpds-heading {
+	margin: 0;
+	font-family: var(--wpds-font-heading);
+	color: var(--wpds-color-heading);
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+/* STRUCTURE: visual size, independent of the heading level. */
+.wpds-heading--display    { font-size: var(--wpds-font-size-display); }
+.wpds-heading--heading    { font-size: var(--wpds-font-size-heading); }
+.wpds-heading--subheading { font-size: var(--wpds-font-size-subheading); }
+.wpds-heading--title      { font-size: var(--wpds-font-size-title); }
+
+/* STRUCTURE: alignment. */
+.wpds-heading--align-center { text-align: center; }
+.wpds-heading--align-end    { text-align: right; }
+
+/* ===== hero ===== */
+/**
+ * Hero — semantic tokens only.
+ *
+ * The example from the brief, built for real: Hero composes Container, Heading, Text
+ * and Button. This stylesheet owns the SECTION — its surface and its rhythm — and
+ * nothing about the components inside it beyond neutralising the container's own
+ * outer padding, which the hero has already applied.
+ */
+
+.wpds-hero {
+	display: block;
+	padding-block: var(--wpds-space-section);
+	background: var(--wpds-color-surface);
+	color: var(--wpds-color-text);
+}
+
+/* Composition adjustment: the hero owns the vertical rhythm, so the container
+   inside it should not add its own on top. */
+.wpds-hero .wpds-container {
+	padding-block: 0;
+}
+
+.wpds-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-space-gap);
+}
+
+.wpds-hero--align-center .wpds-hero__actions {
+	justify-content: center;
+}
+
+/* ===== icon ===== */
+/**
+ * Icon — semantic tokens only.
+ *
+ * The SVG inherits `currentColor` and sizes in `em`, so the two tokens below control
+ * it completely. That is what lets a variant recolour an icon without touching SVG.
+ */
+
+.wpds-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--wpds-icon-size);
+	height: var(--wpds-icon-size);
+	font-size: calc( var(--wpds-icon-size) * 0.55 );
+	border-radius: var(--wpds-radius-button);
+	background: var(--wpds-color-primary-soft);
+	color: var(--wpds-color-primary);
+	flex: 0 0 auto;
+}
+
+/* STRUCTURE: size. */
+.wpds-icon--sm { --wpds-icon-size: var(--wpds-icon-size-sm); }
+.wpds-icon--lg { --wpds-icon-size: var(--wpds-icon-size-lg); }
+
+/* A bare icon carries no surface of its own. */
+.wpds-icon--default {
+	background: transparent;
+	border-radius: 0;
+}
+
+.wpds-icon--solid {
+	background: var(--wpds-color-primary);
+	color: var(--wpds-color-on-primary);
+}
+
+/* ===== pricing-card ===== */
+/**
+ * Pricing Card — semantic tokens only.
+ *
+ * The deepest composition in the library: Badge, Feature List, Icon and Button all
+ * appear inside it. This stylesheet describes the CARD — surface, rhythm, the price
+ * itself — and lets each composed component keep its own look, so a change to Button
+ * or Badge reaches every pricing card without anything here being touched.
+ */
+
+.wpds-pricing-card {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	padding: var(--wpds-space-card);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	background: var(--wpds-color-surface);
+	box-shadow: var(--wpds-shadow-card);
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+	transition: box-shadow .2s ease, transform .2s ease;
+}
+
+.wpds-pricing-card:hover {
+	box-shadow: var(--wpds-shadow-card-hover);
+	transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpds-pricing-card { transition: none; }
+	.wpds-pricing-card:hover { transform: none; }
+}
+
+.wpds-pricing-card__header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wpds-space-stack);
+}
+
+.wpds-pricing-card__plan {
+	margin: 0;
+	font-family: var(--wpds-font-heading);
+	font-size: var(--wpds-font-size-title);
+}
+
+.wpds-pricing-card__price {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--wpds-space-stack);
+	font-family: var(--wpds-font-heading);
+	font-size: var(--wpds-font-size-display);
+	line-height: 1.1;
+	margin: 0;
+}
+
+/* A price is one token to a reader. Letting it break mid-number ("$2 / 9" in a
+   narrow column) is wrong rather than merely ugly, so the amount never wraps —
+   the period beside it wraps instead. */
+.wpds-pricing-card__amount {
+	white-space: nowrap;
+}
+
+.wpds-pricing-card__period {
+	font-size: var(--wpds-font-size-sm);
+	color: var(--wpds-color-muted);
+}
+
+/* The action sits at the bottom however tall the feature list is, so a row of
+   pricing cards lines its buttons up. */
+.wpds-pricing-card .wpds-button {
+	margin-top: auto;
+	justify-content: center;
+}
+
+.wpds-pricing-card--align-center {
+	text-align: center;
+}
+
+.wpds-pricing-card--align-center .wpds-pricing-card__header,
+.wpds-pricing-card--align-center .wpds-pricing-card__price {
+	justify-content: center;
+}
+
 /* ===== service-card ===== */
 /**
  * Service Card styles — consume SEMANTIC TOKENS ONLY. No raw design values.
@@ -164,3 +541,78 @@
 }
 .wpds-service-card--align-center .wpds-button { align-self: center; }
 .wpds-service-card--align-end .wpds-button    { align-self: flex-end; }
+
+/* ===== testimonial ===== */
+/**
+ * Testimonial — semantic tokens only.
+ *
+ * Static, and composing nothing. Not every component needs to: this one is a quote
+ * and an attribution, and reaching for Icon or Badge here would add a dependency to
+ * buy nothing. Composition is for markup you would otherwise duplicate.
+ */
+
+.wpds-testimonial {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	margin: 0;
+	padding: var(--wpds-space-card);
+	border: 1px solid var(--wpds-color-border);
+	border-radius: var(--wpds-radius-card);
+	background: var(--wpds-color-surface);
+	box-shadow: var(--wpds-shadow-card);
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+}
+
+.wpds-testimonial__quote {
+	margin: 0;
+	font-size: var(--wpds-font-size-lg);
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+
+.wpds-testimonial__attribution {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	font-size: var(--wpds-font-size-body);
+}
+
+.wpds-testimonial__author { font-weight: 600; }
+
+.wpds-testimonial__role {
+	font-size: var(--wpds-font-size-sm);
+	color: var(--wpds-color-muted);
+}
+
+.wpds-testimonial--align-center {
+	align-items: center;
+	text-align: center;
+}
+
+/* ===== text ===== */
+/**
+ * Text — semantic tokens only.
+ *
+ * `--wpds-color-text` is repointed by the variants rather than being set per size,
+ * so a theme changing body colour changes every variant with it.
+ */
+
+.wpds-text {
+	margin: 0;
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+	line-height: 1.6;
+	max-width: 70ch;
+}
+
+/* STRUCTURE: size. */
+.wpds-text--sm   { font-size: var(--wpds-font-size-sm); }
+.wpds-text--body { font-size: var(--wpds-font-size-body); }
+.wpds-text--lg   { font-size: var(--wpds-font-size-lg); }
+
+/* STRUCTURE: alignment. A centred paragraph should not also be width-clamped
+   to the left, so the max-width is re-centred with it. */
+.wpds-text--align-center { text-align: center; margin-inline: auto; }
+.wpds-text--align-end    { text-align: right;  margin-inline-start: auto; }

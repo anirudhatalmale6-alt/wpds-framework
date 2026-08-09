@@ -3,7 +3,7 @@
  * Plugin Name:       WPDS — WordPress Design System
  * Plugin URI:        https://github.com/anirudhatalmale6-alt/wpds-framework
  * Description:       A token-driven component framework for native Gutenberg. Content per-instance, design per-component.
- * Version:           0.3.0
+ * Version:           0.4.0
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            WPDS Contributors
@@ -16,7 +16,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'WPDS_VERSION', '0.3.0' );
+define( 'WPDS_VERSION', '0.4.0' );
 define( 'WPDS_FILE', __FILE__ );
 define( 'WPDS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPDS_URL', plugin_dir_url( __FILE__ ) );

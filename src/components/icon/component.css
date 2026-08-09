@@ -1,0 +1,34 @@
+/**
+ * Icon — semantic tokens only.
+ *
+ * The SVG inherits `currentColor` and sizes in `em`, so the two tokens below control
+ * it completely. That is what lets a variant recolour an icon without touching SVG.
+ */
+
+.wpds-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: var(--wpds-icon-size);
+	height: var(--wpds-icon-size);
+	font-size: calc( var(--wpds-icon-size) * 0.55 );
+	border-radius: var(--wpds-radius-button);
+	background: var(--wpds-color-primary-soft);
+	color: var(--wpds-color-primary);
+	flex: 0 0 auto;
+}
+
+/* STRUCTURE: size. */
+.wpds-icon--sm { --wpds-icon-size: var(--wpds-icon-size-sm); }
+.wpds-icon--lg { --wpds-icon-size: var(--wpds-icon-size-lg); }
+
+/* A bare icon carries no surface of its own. */
+.wpds-icon--default {
+	background: transparent;
+	border-radius: 0;
+}
+
+.wpds-icon--solid {
+	background: var(--wpds-color-primary);
+	color: var(--wpds-color-on-primary);
+}

@@ -11,10 +11,27 @@ and composition.
 
 ---
 
+## 0. Start with the generator
+
+```bash
+php bin/new-component.php acme/callout --uses=wpds/button
+```
+
+It writes all six files already wired to the contract — a valid manifest, a
+`block.json` whose attributes match it, the design lock set, a CSS skeleton using
+semantic tokens, and an editor UI with Content and Structure panels. **The output
+passes the lint and the conformance suite unmodified**, so what is left is the part
+that is genuinely specific to your component: its content fields, its markup and its
+CSS.
+
+Add `--dynamic` for a server-rendered component. Everything below explains what the
+generator produced and what to change.
+
 ## 1. Files
 
 A component is a directory. Nothing else registers it — no core edit, no include
-list.
+list, and no entry to add to the editor bundle: both the PHP registry and
+`src/index.js` discover `src/components`.
 
 ```
 acme-callout/
@@ -302,6 +319,11 @@ run through identical validation and wiring.
 ---
 
 ## 9. Check it
+
+Your component is covered by the **conformance suite** the moment its files exist —
+it is parameterised over every registered component, so there is no per-component
+test to write for the contract-level guarantees. Write tests for your component's own
+behaviour; the contract checks itself.
 
 ```bash
 php bin/lint.php        # manifest, tokens, variants, CSS/manifest agreement

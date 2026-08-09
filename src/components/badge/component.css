@@ -1,0 +1,22 @@
+/**
+ * Badge — semantic tokens only.
+ *
+ * The base rule reads two tokens; each variant repoints exactly those two. So the
+ * whole component is one rule plus five two-line variants, and a theme changing its
+ * status palette changes every badge on the site.
+ */
+
+.wpds-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--wpds-space-badge-y);
+	padding: var(--wpds-space-badge-y) var(--wpds-space-badge-x);
+	border-radius: var(--wpds-radius-badge);
+	font-family: var(--wpds-font-body);
+	font-size: var(--wpds-font-size-sm);
+	font-weight: 600;
+	line-height: 1.2;
+	background: var(--wpds-color-surface-subtle);
+	color: var(--wpds-color-text);
+	white-space: nowrap;
+}

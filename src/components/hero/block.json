@@ -1,0 +1,51 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/hero",
+  "title": "Hero",
+  "category": "wpds-cards",
+  "description": "A page-opening section composed from Container, Heading, Text and Button.",
+  "textdomain": "wpds",
+  "attributes": {
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "subheading": {
+      "type": "string",
+      "default": ""
+    },
+    "buttonText": {
+      "type": "string",
+      "default": "Get started"
+    },
+    "buttonUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "width": {
+      "type": "string",
+      "default": "content"
+    },
+    "align": {
+      "type": "string",
+      "default": "center"
+    },
+    "variant": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "style": "file:./component.css"
+}

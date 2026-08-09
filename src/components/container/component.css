@@ -1,0 +1,25 @@
+/**
+ * Container — the layout primitive everything else sits inside.
+ *
+ * Owns width, vertical rhythm and the gap between children. It deliberately owns
+ * NOTHING visual: no background, no border, no shadow. A container that also had a
+ * look would force every component inside it to fight that look.
+ */
+
+.wpds-container {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-gap);
+	margin-inline: auto;
+	padding-block: var(--wpds-space-section);
+	width: 100%;
+}
+
+/* STRUCTURE: width (per-instance, design-safe). */
+.wpds-container--content { max-width: var(--wpds-width-content); }
+.wpds-container--wide    { max-width: var(--wpds-width-wide); }
+.wpds-container--full    { max-width: none; }
+
+/* STRUCTURE: alignment of the children along the cross axis. */
+.wpds-container--align-center { align-items: center; text-align: center; }
+.wpds-container--align-end    { align-items: flex-end;  text-align: right; }

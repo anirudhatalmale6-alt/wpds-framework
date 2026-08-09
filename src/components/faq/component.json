@@ -1,0 +1,57 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/faq",
+  "title": "FAQ",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "uses": [
+    "wpds/icon"
+  ],
+  "content": {
+    "items": {
+      "type": "array",
+      "control": "repeater",
+      "default": []
+    }
+  },
+  "structure": {
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "bordered"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-border",
+      "--wpds-color-heading",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-heading",
+      "--wpds-font-size-body",
+      "--wpds-font-size-title",
+      "--wpds-radius-card",
+      "--wpds-space-row-y",
+      "--wpds-space-stack"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "group",
+    "disclosure": "native"
+  }
+}

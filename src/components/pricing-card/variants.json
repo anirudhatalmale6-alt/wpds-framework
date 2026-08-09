@@ -1,0 +1,20 @@
+{
+  "component": "wpds/pricing-card",
+  "base": ".wpds-pricing-card",
+  "variants": {
+    "default": {},
+    "featured": {
+      "tokens": {
+        "--wpds-color-border": "var(--wpds-color-primary)",
+        "--wpds-shadow-card": "var(--wpds-shadow-3)"
+      }
+    },
+    "minimal": {
+      "tokens": {
+        "--wpds-shadow-card": "none",
+        "--wpds-color-border": "transparent",
+        "--wpds-space-card": "var(--wpds-space-3)"
+      }
+    }
+  }
+}

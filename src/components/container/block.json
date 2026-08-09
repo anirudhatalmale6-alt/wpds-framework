@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/container",
+  "title": "Container",
+  "category": "wpds-cards",
+  "description": "A token-driven layout container. Constrains width and vertical rhythm; holds inner blocks.",
+  "textdomain": "wpds",
+  "attributes": {
+    "width": {
+      "type": "string",
+      "default": "wide"
+    },
+    "align": {
+      "type": "string",
+      "default": "start"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false,
+    "align": [
+      "wide",
+      "full"
+    ]
+  },
+  "style": "file:./component.css"
+}

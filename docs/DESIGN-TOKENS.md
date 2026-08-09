@@ -80,6 +80,20 @@ Rules:
    `Token_Engine::validate_tokens()`.
 4. **Never `--wp--`.** WPDS reads WordPress preset variables but never defines them.
 
+### Primitives and semantic tokens must not collide
+
+*Added in 0.4.0.*
+
+A primitive and a semantic token that flatten to the same custom property are
+rejected. `primitives.width.content` and `semantic.width-content` both emit
+`--wpds-width-content`; the second declaration silently wins, so a component reading
+what it believes is a semantic token gets a raw primitive and the layering is broken
+with nothing to show for it.
+
+Found while adding the layout width tokens for Container. The fix is to name
+primitive ramps numerically — `width.1`, `width.2` — the way `space`, `radius` and
+`shadow` already do.
+
 ### The rule components must follow
 
 **Component CSS may only reference semantic tokens.** Reading a primitive directly —

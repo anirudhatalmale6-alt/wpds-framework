@@ -1,0 +1,31 @@
+/**
+ * Hero — semantic tokens only.
+ *
+ * The example from the brief, built for real: Hero composes Container, Heading, Text
+ * and Button. This stylesheet owns the SECTION — its surface and its rhythm — and
+ * nothing about the components inside it beyond neutralising the container's own
+ * outer padding, which the hero has already applied.
+ */
+
+.wpds-hero {
+	display: block;
+	padding-block: var(--wpds-space-section);
+	background: var(--wpds-color-surface);
+	color: var(--wpds-color-text);
+}
+
+/* Composition adjustment: the hero owns the vertical rhythm, so the container
+   inside it should not add its own on top. */
+.wpds-hero .wpds-container {
+	padding-block: 0;
+}
+
+.wpds-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wpds-space-gap);
+}
+
+.wpds-hero--align-center .wpds-hero__actions {
+	justify-content: center;
+}

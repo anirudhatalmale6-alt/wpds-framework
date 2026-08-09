@@ -1,0 +1,17 @@
+{
+  "component": "wpds/heading",
+  "base": ".wpds-heading",
+  "variants": {
+    "default": {},
+    "muted": {
+      "tokens": {
+        "--wpds-color-heading": "var(--wpds-color-muted)"
+      }
+    },
+    "accent": {
+      "tokens": {
+        "--wpds-color-heading": "var(--wpds-color-primary)"
+      }
+    }
+  }
+}

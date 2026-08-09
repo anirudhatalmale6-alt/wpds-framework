@@ -59,10 +59,17 @@ $median = $samples[ (int) floor( count( $samples ) / 2 ) ];
 $p95    = $samples[ (int) floor( count( $samples ) * 0.95 ) ];
 
 printf( "WPDS render baseline (%d iterations, PHP %s)\n\n", $iterations, PHP_VERSION );
-printf( "  Registration (3 components, once per request)  %8.3f ms\n", $boot_ms );
+$component_count = count( $registry->components() );
+printf(
+	"  Registration (%d components, once per request) %8.3f ms  (%.3f ms each)\n",
+	$component_count,
+	$boot_ms,
+	$boot_ms / max( 1, $component_count )
+);
 printf( "  Service Card render — mean                     %8.4f ms\n", $mean );
 printf( "  Service Card render — median                   %8.4f ms\n", $median );
 printf( "  Service Card render — p95                      %8.4f ms\n", $p95 );
 printf( "  Markup size                                    %8d bytes\n", strlen( $html ) );
 printf( "  Peak memory                                    %8.2f MB\n", memory_get_peak_usage( true ) / 1048576 );
-printf( "\n  Projected cost of 50 cards on one page         %8.3f ms\n", $mean * 50 );
+printf( "\n  Projected: 50 cards on one page                %8.3f ms\n", $mean * 50 );
+printf( "  Projected: registering a 50-component library  %8.3f ms\n", ( $boot_ms / max( 1, $component_count ) ) * 50 );

@@ -1,0 +1,8 @@
+{
+  "component": "wpds/faq",
+  "base": ".wpds-faq",
+  "variants": {
+    "default": {},
+    "bordered": {}
+  }
+}

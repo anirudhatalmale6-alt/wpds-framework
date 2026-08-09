@@ -1,0 +1,27 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "wpds/badge",
+  "title": "Badge",
+  "category": "wpds-cards",
+  "description": "A small status label. Colour comes from the variant, never from a per-instance control.",
+  "textdomain": "wpds",
+  "attributes": {
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "variant": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

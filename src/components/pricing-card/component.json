@@ -1,0 +1,105 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/pricing-card",
+  "title": "Pricing Card",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "uses": [
+    "wpds/badge",
+    "wpds/feature-list",
+    "wpds/icon",
+    "wpds/button"
+  ],
+  "content": {
+    "planName": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "price": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "period": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "badgeText": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "features": {
+      "type": "array",
+      "control": "repeater",
+      "default": []
+    },
+    "buttonText": {
+      "type": "string",
+      "control": "text",
+      "default": "Choose plan"
+    },
+    "buttonUrl": {
+      "type": "string",
+      "control": "url",
+      "default": "#"
+    }
+  },
+  "structure": {
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center"
+      ],
+      "default": "start"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "featured",
+        "minimal"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-border",
+      "--wpds-color-muted",
+      "--wpds-color-surface",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-heading",
+      "--wpds-font-size-display",
+      "--wpds-font-size-sm",
+      "--wpds-font-size-title",
+      "--wpds-radius-card",
+      "--wpds-shadow-card",
+      "--wpds-shadow-card-hover",
+      "--wpds-space-card",
+      "--wpds-space-stack"
+    ],
+    "providesTokens": [],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [
+      "hover-lift"
+    ],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "article"
+  }
+}

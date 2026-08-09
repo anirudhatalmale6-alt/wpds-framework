@@ -1,0 +1,74 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "wpds/testimonial",
+  "title": "Testimonial",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "wpds-cards",
+  "requires": {
+    "wpds": ">=0.4.0"
+  },
+  "content": {
+    "quote": {
+      "type": "string",
+      "control": "textarea",
+      "default": ""
+    },
+    "author": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "role": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    }
+  },
+  "structure": {
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center"
+      ],
+      "default": "start"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "elevated",
+        "minimal"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-border",
+      "--wpds-color-muted",
+      "--wpds-color-surface",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-size-body",
+      "--wpds-font-size-lg",
+      "--wpds-font-size-sm",
+      "--wpds-radius-card",
+      "--wpds-shadow-card",
+      "--wpds-space-card",
+      "--wpds-space-stack"
+    ],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "figure"
+  }
+}

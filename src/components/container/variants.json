@@ -1,0 +1,7 @@
+{
+  "component": "wpds/container",
+  "base": ".wpds-container",
+  "variants": {
+    "default": {}
+  }
+}

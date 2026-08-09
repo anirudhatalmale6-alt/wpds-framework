@@ -1,0 +1,24 @@
+/**
+ * Text — semantic tokens only.
+ *
+ * `--wpds-color-text` is repointed by the variants rather than being set per size,
+ * so a theme changing body colour changes every variant with it.
+ */
+
+.wpds-text {
+	margin: 0;
+	font-family: var(--wpds-font-body);
+	color: var(--wpds-color-text);
+	line-height: 1.6;
+	max-width: 70ch;
+}
+
+/* STRUCTURE: size. */
+.wpds-text--sm   { font-size: var(--wpds-font-size-sm); }
+.wpds-text--body { font-size: var(--wpds-font-size-body); }
+.wpds-text--lg   { font-size: var(--wpds-font-size-lg); }
+
+/* STRUCTURE: alignment. A centred paragraph should not also be width-clamped
+   to the left, so the max-width is re-centred with it. */
+.wpds-text--align-center { text-align: center; margin-inline: auto; }
+.wpds-text--align-end    { text-align: right;  margin-inline-start: auto; }

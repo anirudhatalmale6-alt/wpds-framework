@@ -1,0 +1,8 @@
+{
+  "component": "wpds/feature-list",
+  "base": ".wpds-feature-list",
+  "variants": {
+    "default": {},
+    "compact": {}
+  }
+}

@@ -327,6 +327,7 @@ class ContractConformanceTest extends TestCase {
 			$css,
 			"$slug: a colour literal belongs in tokens.json, not in component CSS."
 		);
+
 		/*
 		 * Parse declarations rather than pattern-matching the raw text. A negative
 		 * lookahead after `\s*` backtracks — `box-shadow: var(…)` matches

@@ -209,7 +209,7 @@ $files['component.css'] = <<<CSS
 
 CSS;
 
-$uses_note   = '';
+$uses_note = '';
 if ( $uses ) {
 	$uses_note = "\n * Renders: " . implode( ', ', $uses ) . " — declared in component.json \"uses\",\n"
 		. " * so the framework loads their CSS whenever this component is on the page.\n *";

@@ -6,14 +6,14 @@
  * value comes from tokens in component.css, resolved at paint time. That is why a
  * global token change propagates to every instance without re-saving posts.
  *
- * Available: $attributes (validated), $wpds ['manifest','variants','base'].
+ * Available: $attributes (validated), $wpds ['manifest','variants','base','style','api'].
  *
  * @package WPDS
  */
 
 defined( 'ABSPATH' ) || exit;
 
-$wpds_base    = $wpds['base'];                 // e.g. wpds-service-card
+$wpds_base    = $wpds['base'];                 // For example: wpds-service-card.
 $wpds_variant = isset( $attributes['variant'] ) ? $attributes['variant'] : 'default';
 $wpds_align   = isset( $attributes['alignment'] ) ? $attributes['alignment'] : 'start';
 $wpds_layout  = isset( $attributes['layout'] ) ? $attributes['layout'] : 'vertical';
@@ -22,8 +22,18 @@ $wpds_classes  = $wpds['variants']->classes_for( $wpds_base, $wpds_variant );
 $wpds_classes .= ' ' . $wpds_base . '--align-' . sanitize_html_class( $wpds_align );
 $wpds_classes .= ' ' . $wpds_base . '--' . sanitize_html_class( $wpds_layout );
 
+/*
+ * Whitelisted per-instance token overrides, already sanitised by the Component API.
+ * Service Card whitelists none today, so this is an empty string — the plumbing is
+ * here because every dynamic component gets it for free, not because this one uses it.
+ */
+$wpds_attrs = array( 'class' => $wpds_classes );
+if ( ! empty( $wpds['style'] ) ) {
+	$wpds_attrs['style'] = $wpds['style'];
+}
+
 $wpds_wrapper = function_exists( 'get_block_wrapper_attributes' )
-	? get_block_wrapper_attributes( array( 'class' => $wpds_classes ) )
+	? get_block_wrapper_attributes( $wpds_attrs )
 	: 'class="' . esc_attr( $wpds_classes ) . '"';
 
 $wpds_icon  = isset( $attributes['icon'] ) ? $attributes['icon'] : '';

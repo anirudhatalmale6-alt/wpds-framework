@@ -13,8 +13,21 @@
   "autoload": {
     "psr-4": { "WPDS\\": "src/core/" }
   },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  },
   "scripts": {
-    "lint": "phpcs --standard=WordPress src/ --extensions=php",
-    "test": "phpunit"
+    "lint:php": "@php bin/lint-php.php",
+    "lint:wpds": "@php bin/lint.php",
+    "phpcs": "phpcs",
+    "test": "phpunit",
+    "check": [
+      "@lint:php",
+      "@lint:wpds",
+      "@phpcs",
+      "@test"
+    ]
   }
 }

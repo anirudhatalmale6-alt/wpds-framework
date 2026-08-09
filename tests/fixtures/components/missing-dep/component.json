@@ -1,0 +1,9 @@
+{
+  "name": "fixture/missing-dep",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "uses": [
+    "fixture/does-not-exist"
+  ]
+}

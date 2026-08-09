@@ -1,0 +1,14 @@
+{
+  "name": "fixture/bad-override",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "design": {
+    "tokens": [
+      "--wpds-radius-card"
+    ],
+    "instanceOverrides": [
+      "--wpds-shadow-card"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "fixture/chain-top",
+  "title": "Fixture",
+  "category": "wpds-cards",
+  "textdomain": "wpds",
+  "supports": {
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

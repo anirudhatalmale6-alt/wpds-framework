@@ -5,42 +5,106 @@
   "version": "1.0.0",
   "render": "dynamic",
   "category": "wpds-cards",
-
-  "uses": ["wpds/button"],
-
+  "requires": {
+    "wpds": ">=0.3.0"
+  },
+  "uses": [
+    "wpds/button"
+  ],
   "content": {
-    "icon":        { "type": "string", "control": "icon",     "default": "star" },
-    "title":       { "type": "string", "control": "text",     "default": "", "required": true },
-    "description": { "type": "string", "control": "textarea", "default": "" },
-    "buttonText":  { "type": "string", "control": "text",     "default": "Learn More" },
-    "buttonUrl":   { "type": "string", "control": "url",      "default": "#" }
+    "icon": {
+      "type": "string",
+      "control": "icon",
+      "default": "star"
+    },
+    "title": {
+      "type": "string",
+      "control": "text",
+      "default": "",
+      "required": true
+    },
+    "description": {
+      "type": "string",
+      "control": "textarea",
+      "default": ""
+    },
+    "buttonText": {
+      "type": "string",
+      "control": "text",
+      "default": "Learn More"
+    },
+    "buttonUrl": {
+      "type": "string",
+      "control": "url",
+      "default": "#"
+    }
   },
-
   "structure": {
-    "variant":   { "type": "enum", "options": ["default", "elevated", "outlined", "minimal"], "default": "default" },
-    "alignment": { "type": "enum", "options": ["start", "center", "end"], "default": "start" },
-    "layout":    { "type": "enum", "options": ["vertical", "horizontal"], "default": "vertical" }
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "elevated",
+        "outlined",
+        "minimal"
+      ],
+      "default": "default"
+    },
+    "alignment": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center",
+        "end"
+      ],
+      "default": "start"
+    },
+    "layout": {
+      "type": "enum",
+      "options": [
+        "vertical",
+        "horizontal"
+      ],
+      "default": "vertical"
+    }
   },
-
   "design": {
     "tokens": [
-      "--wpds-radius-card",
-      "--wpds-space-card",
-      "--wpds-shadow-card",
-      "--wpds-color-surface",
+      "--wpds-color-border",
+      "--wpds-color-muted",
       "--wpds-color-primary",
+      "--wpds-color-surface",
       "--wpds-color-text",
+      "--wpds-font-body",
       "--wpds-font-heading",
-      "--wpds-icon-size"
+      "--wpds-font-size-body",
+      "--wpds-font-size-title",
+      "--wpds-icon-size",
+      "--wpds-radius-button",
+      "--wpds-radius-card",
+      "--wpds-shadow-card",
+      "--wpds-shadow-card-hover",
+      "--wpds-space-card",
+      "--wpds-space-stack"
     ],
     "instanceOverrides": []
   },
-
   "behavior": {
-    "interactions": ["hover-lift", "focus-ring"],
+    "interactions": [
+      "hover-lift",
+      "focus-ring"
+    ],
     "reducedMotion": true
   },
-
-  "supports": { "align": ["wide", "full"], "anchor": true },
-  "a11y": { "role": "article", "headingLevel": "configurable" }
+  "supports": {
+    "align": [
+      "wide",
+      "full"
+    ],
+    "anchor": true
+  },
+  "a11y": {
+    "role": "article",
+    "headingLevel": "configurable"
+  }
 }

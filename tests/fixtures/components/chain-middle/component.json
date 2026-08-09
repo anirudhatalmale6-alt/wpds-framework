@@ -1,0 +1,9 @@
+{
+  "name": "fixture/chain-middle",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "uses": [
+    "fixture/chain-leaf"
+  ]
+}

@@ -2,3 +2,13 @@
 /node_modules/
 *.log
 .DS_Store
+
+# Test and tooling artefacts
+/tests/e2e/.auth/
+/test-results/
+/playwright-report/
+/.phpunit.cache/
+/.wp-env-home/
+
+# build/ IS committed on purpose: the plugin ZIP must install without a build
+# step, so the compiled editor bundle and generated token CSS ship with it.

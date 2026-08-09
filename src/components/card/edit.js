@@ -3,7 +3,11 @@
  * Author edits STRUCTURE (variant, alignment); content is whatever inner blocks they add.
  */
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, useInnerBlocksProps, InspectorControls } from '@wordpress/block-editor';
+import {
+	useBlockProps,
+	useInnerBlocksProps,
+	InspectorControls,
+} from '@wordpress/block-editor';
 import { PanelBody, SelectControl } from '@wordpress/components';
 
 export default function Edit( { attributes, setAttributes } ) {

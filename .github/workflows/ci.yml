@@ -1,0 +1,147 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # --------------------------------------------------------------- PHP ---
+  php-lint:
+    name: PHP ${{ matrix.php }} syntax
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The plugin declares "Requires PHP: 7.4". Every version it claims to
+        # support is checked, so the claim is verified rather than asserted.
+        php: [ '7.4', '8.0', '8.1', '8.2', '8.3', '8.4' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: php bin/lint-php.php
+
+  phpcs:
+    name: WordPress Coding Standards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - uses: actions/cache@v4
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.json') }}
+      - run: composer install --no-interaction --no-progress
+      - run: ./vendor/bin/phpcs
+
+  phpunit:
+    name: PHPUnit (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.3' ]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+      # The unit suite reads build/tokens.css, so the generated layer must exist.
+      - run: php bin/tokens-build.php
+      - run: ./vendor/bin/phpunit
+
+  wpds-lint:
+    name: WPDS project lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: php bin/tokens-build.php
+      - run: php bin/lint.php
+
+  # ------------------------------------------------- JavaScript / build ---
+  js:
+    name: JS lint and build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run lint:js
+      - run: npm run build
+      - name: The build must produce the editor bundle
+        run: test -f build/index.js && test -f build/index.asset.php
+
+      # A stale generated token layer is a silent, nasty class of bug: the CSS on
+      # disk stops matching tokens.json and nobody notices until a token change
+      # "does nothing". Rebuilding and diffing makes that a build failure.
+      - name: Generated token CSS is up to date with tokens.json
+        run: |
+          php bin/tokens-build.php
+          git diff --exit-code -- build/tokens.css tokens/theme-fragment.json \
+            || { echo "::error::build/tokens.css is stale. Run: npm run build:all"; exit 1; }
+
+  # ---------------------------------------------------------------- E2E ---
+  e2e:
+    name: End-to-end (real WordPress)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build:all
+      - name: Start WordPress
+        run: npx wp-env start
+      - run: npx playwright install --with-deps chromium
+      - name: Run Playwright
+        env:
+          WP_BASE_URL: http://localhost:8888
+          WP_USER: admin
+          WP_PASSWORD: password
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+      - name: WordPress error log must be empty of WPDS notices
+        if: always()
+        run: npx wp-env run wordpress "cat /var/www/html/wp-content/debug.log" 2>/dev/null | grep -i wpds && exit 1 || exit 0
+
+  # ------------------------------------------------------------- gate ---
+  ci:
+    name: CI
+    runs-on: ubuntu-latest
+    needs: [ php-lint, phpcs, phpunit, wpds-lint, js, e2e ]
+    if: always()
+    steps:
+      - name: Fail if any job failed
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+      - name: All checks passed
+        run: echo "All CI jobs passed."

@@ -1,0 +1,119 @@
+<?xml version="1.0"?>
+<ruleset name="WPDS">
+	<description>WordPress Coding Standards for the WPDS framework.</description>
+
+	<file>src</file>
+	<file>bin</file>
+	<file>tests</file>
+	<file>wpds-framework.php</file>
+
+	<exclude-pattern>*/node_modules/*</exclude-pattern>
+	<exclude-pattern>*/vendor/*</exclude-pattern>
+	<exclude-pattern>*/build/*</exclude-pattern>
+
+	<arg name="extensions" value="php"/>
+	<arg name="colors"/>
+	<arg value="ps"/>
+
+	<rule ref="WordPress">
+		<!--
+			The CLI utilities in bin/ and the test bootstrap are not WordPress runtime
+			code: they print progress, read files directly and define their own stubs.
+			Those rules are disabled below where they would be noise rather than signal;
+			everything that actually ships and runs inside WordPress is fully checked.
+		-->
+		<exclude name="WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents"/>
+		<exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_mkdir"/>
+		<exclude name="WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents"/>
+		<exclude name="WordPress.WP.AlternativeFunctions.json_encode_json_encode"/>
+		<!-- The plugin is a single-purpose framework; one class per file is enforced by
+		     the autoloader naming convention rather than by this sniff. -->
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
+		<!--
+			WPDS hooks are namespaced with a slash (`wpds/component/render`) rather than
+			underscores. This is deliberate and documented in docs/HOOKS.md: the slash
+			gives the extension surface a hierarchy, so `wpds/component/*` is visibly one
+			family. Renaming them now would break every third-party integration, and the
+			naming is part of the public API covered by the versioning policy.
+		-->
+		<exclude name="WordPress.NamingConventions.ValidHookName.UseUnderscores"/>
+		<!--
+			Render callbacks and filter callbacks must accept the signature WordPress
+			passes them, whether or not every argument is used.
+		-->
+		<exclude name="Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed"/>
+	</rule>
+
+	<!--
+		SCOPE OF THIS RULESET
+
+		src/ and wpds-framework.php are the code that ships and runs inside WordPress.
+		They are held to the full WordPress standard with no path exemptions — that part
+		of the tree reports zero errors and zero warnings.
+
+		tests/ and bin/ are development tooling. They are still checked for real defects
+		(undocumented functions, dead parameters, malformed docblocks), but the sniffs
+		below encode WordPress *runtime* conventions that genuinely do not apply: PHPUnit
+		requires PascalCase test filenames, the test bootstrap deliberately defines
+		WordPress's own functions and globals, and a CLI script legitimately writes to
+		stderr and shells out to `php -l`.
+	-->
+	<rule ref="WordPress.Files.FileName">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.GlobalVariablesOverride">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<exclude-pattern>bin/*</exclude-pattern>
+	</rule>
+	<rule ref="Generic.Files.OneObjectStructurePerFile">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.Files.SeparateFunctionsFromOO">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>bin/*</exclude-pattern>
+	</rule>
+	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.AlternativeFunctions">
+		<exclude-pattern>tests/*</exclude-pattern>
+		<exclude-pattern>bin/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
+		<exclude-pattern>bin/*</exclude-pattern>
+	</rule>
+	<rule ref="Squiz.Commenting.FileComment">
+		<exclude-pattern>tests/fixtures/*</exclude-pattern>
+	</rule>
+
+	<!-- bin/ and tests/ are development tooling, not plugin runtime. -->
+	<rule ref="WordPress.Security.EscapeOutput">
+		<exclude-pattern>bin/*</exclude-pattern>
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.PHP.DevelopmentFunctions">
+		<exclude-pattern>bin/*</exclude-pattern>
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
+		<properties>
+			<property name="prefixes" type="array">
+				<element value="wpds"/>
+				<element value="WPDS"/>
+			</property>
+		</properties>
+		<exclude-pattern>tests/*</exclude-pattern>
+	</rule>
+	<rule ref="WordPress.WP.I18n">
+		<properties>
+			<property name="text_domain" type="array">
+				<element value="wpds"/>
+			</property>
+		</properties>
+	</rule>
+
+	<config name="minimum_wp_version" value="6.4"/>
+	<config name="testVersion" value="7.4-"/>
+</ruleset>

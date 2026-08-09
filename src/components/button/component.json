@@ -5,29 +5,76 @@
   "version": "1.0.0",
   "render": "static",
   "category": "wpds-cards",
-
+  "requires": {
+    "wpds": ">=0.3.0"
+  },
   "content": {
-    "text": { "type": "string", "control": "text", "default": "Button" },
-    "url":  { "type": "string", "control": "url",  "default": "#" }
+    "text": {
+      "type": "string",
+      "control": "text",
+      "default": "Button"
+    },
+    "url": {
+      "type": "string",
+      "control": "url",
+      "default": "#"
+    }
   },
-
   "structure": {
-    "variant": { "type": "enum", "options": ["primary", "secondary", "outline", "ghost"], "default": "primary" },
-    "size":    { "type": "enum", "options": ["sm", "md", "lg"], "default": "md" }
+    "variant": {
+      "type": "enum",
+      "options": [
+        "primary",
+        "secondary",
+        "outline",
+        "ghost"
+      ],
+      "default": "primary"
+    },
+    "size": {
+      "type": "enum",
+      "options": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "default": "md"
+    }
   },
-
   "design": {
     "tokens": [
-      "--wpds-color-primary",
       "--wpds-color-on-primary",
+      "--wpds-color-primary",
+      "--wpds-color-primary-hover",
+      "--wpds-color-surface-subtle",
+      "--wpds-color-surface-subtle-hover",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-size-body",
+      "--wpds-font-size-lg",
+      "--wpds-font-size-sm",
       "--wpds-radius-button",
+      "--wpds-space-button-gap",
       "--wpds-space-button-x",
-      "--wpds-space-button-y"
+      "--wpds-space-button-x-lg",
+      "--wpds-space-button-x-sm",
+      "--wpds-space-button-y",
+      "--wpds-space-button-y-lg",
+      "--wpds-space-button-y-sm"
     ],
     "instanceOverrides": []
   },
-
-  "behavior": { "interactions": ["hover", "focus-ring"], "reducedMotion": true },
-  "supports": { "anchor": true },
-  "a11y": { "role": "link" }
+  "behavior": {
+    "interactions": [
+      "hover",
+      "focus-ring"
+    ],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "link"
+  }
 }

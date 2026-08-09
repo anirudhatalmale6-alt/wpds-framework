@@ -1,6 +1,6 @@
 {
   "name": "wpds-framework",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "WPDS — a token-driven component framework for native Gutenberg.",
   "license": "GPL-2.0-or-later",
   "scripts": {
@@ -9,9 +9,17 @@
     "build": "wp-scripts build",
     "start": "wp-scripts start",
     "lint:js": "wp-scripts lint-js",
-    "format": "wp-scripts format"
+    "format": "wp-scripts format",
+    "build:all": "wp-scripts build && php bin/tokens-build.php && php bin/demo-build.php",
+    "lint:php": "php bin/lint-php.php",
+    "lint:wpds": "php bin/lint.php",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
-    "@wordpress/scripts": "^27.0.0"
+    "@axe-core/playwright": "^4.12.1",
+    "@playwright/test": "^1.57.0",
+    "@wordpress/env": "^11.12.0",
+    "@wordpress/scripts": "^27.0.0",
+    "typescript": "^5.4.5"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "component": "fixture/basic",
+  "base": ".wpds-basic",
+  "variants": {
+    "default": {},
+    "loud": {
+      "tokens": {
+        "--wpds-color-primary": "var(--wpds-color-blue-700)"
+      }
+    }
+  }
+}

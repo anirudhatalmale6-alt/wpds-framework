@@ -1,0 +1,9 @@
+{
+  "name": "fixture/cycle-a",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "uses": [
+    "fixture/cycle-b"
+  ]
+}

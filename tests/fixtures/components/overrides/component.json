@@ -1,0 +1,21 @@
+{
+  "name": "fixture/overrides",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "content": {
+    "label": {
+      "type": "string",
+      "default": ""
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-radius-card",
+      "--wpds-color-primary"
+    ],
+    "instanceOverrides": [
+      "--wpds-radius-card"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "fixture/bad-supports",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "supports": {
+    "color": true
+  }
+}

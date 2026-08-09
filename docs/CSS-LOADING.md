@@ -1,85 +1,161 @@
-# CSS loading strategy (as built in 0.2.1)
+# CSS loading strategy
 
-This describes what the **plugin actually does at runtime**, not an intention.
+The goal: **a page that uses 3 components must not pay for 50.** This page explains
+how that is achieved, what is measured, and what is deliberately left alone.
 
-## The three layers
+---
 
-| Layer | What it is | How it loads | Size today |
+## Three layers
+
+| Layer | What it is | When it loads | Size today |
 |---|---|---|---|
-| **1. Tokens** | `build/tokens.css` — the `:root` custom-property layer (primitives + semantic) | One stylesheet, **global**, enqueued on the frontend and in the editor (handle `wpds-tokens`) | ~2.5 KB uncompressed |
-| **2. Component CSS** | `src/components/<name>/component.css`, declared as `"style": "file:./component.css"` in `block.json` | **Per block, on demand.** WordPress enqueues a block's style handle only when that block is rendered on the page | 1–3 KB per component |
-| **3. Variant CSS** | Compiled from `variants.json` by `Variant_System::compile()` | Appended to **that component's own style handle** with `wp_add_inline_style()` — so it travels with layer 2 and inherits its on-demand behaviour | a few hundred bytes per component |
+| **Tokens** | `build/tokens.css` — the `:root` custom-property layer | Every page | 3.2 KB |
+| **Component CSS** | each component's `component.css` | Only when that component is on the page | 1–3 KB each |
+| **Variant CSS** | compiled token overrides from `variants.json` | With its component, as inline CSS on the same handle | a few hundred bytes |
 
-Tokens are global on purpose: they are the shared contract every component reads, they are
-tiny, and splitting them per component would defeat the whole point of one source of truth.
-Everything below that is per-component.
+### Tokens are global on purpose
 
-## Why variant CSS is *not* one global file
+The token layer loads everywhere, including on pages with no WPDS components. It has
+to: a theme, another plugin, or a later-rendered component may reference a token, and
+per-page subsetting would break the "one change, everywhere" guarantee. At 3.2 KB
+that is a cheap constant.
 
-The registry compiles each component's variants when it registers the component, then does:
+### Component CSS is per-component
 
-```php
-$handle = $block_type->style_handles[0];   // the handle from block.json "style"
-wp_add_inline_style( $handle, $variant_css );
-```
-
-`wp_add_inline_style` binds the CSS to a **handle**, not to the page. WordPress prints an
-inline style only when its parent handle is enqueued, and block style handles are enqueued
-only when the block is present. So variant CSS is on-demand for free, with no custom
-enqueue logic and no `render_block` hook.
-
-Earlier (v0.2.0-dev) the registry enqueued the compiled variant CSS globally. That was the
-issue you flagged, and it is gone: there is no `wp_enqueue_scripts` / `enqueue_block_assets`
-hook for variant CSS anywhere in the registry any more.
-
-## Composition: `"uses"`
-
-A component that renders another component's markup must declare it:
+Declared in `block.json`:
 
 ```json
-{
-  "name": "wpds/service-card",
-  "uses": ["wpds/button"]
-}
+"style": "file:./component.css"
 ```
 
-The registry turns that into a real stylesheet dependency on the Service Card style handle.
-WordPress then resolves it the normal way: Service Card on the page ⇒ Button CSS loads too;
-no Service Card ⇒ it does not.
+WordPress enqueues a block's style handle only when the block is on the page. There
+is no WPDS machinery here at all — the framework simply uses the mechanism core
+already provides, which is why it keeps working as core evolves.
 
-Without this, on-demand loading *under-loads*: the nested `.wpds-button` inside a Service
-Card rendered unstyled on a page that had no standalone Button block. This is exactly the
-trade-off that comes with per-block CSS, and `"uses"` is the framework's answer to it.
+A component with no `style` entry gets no CSS loading *and* no dependency wiring; the
+registry records a warning if such a component has variant CSS with nowhere to go.
 
-## Measured result
+### Variant CSS rides with its component
 
-Same install, two pages:
+Compiled variants are attached to the component's own style handle:
 
-| Page | Blocks | WPDS stylesheets emitted |
+```php
+wp_add_inline_style( $block_type->style_handles[0], $variant_css );
+```
+
+so they load exactly when the component does, and never otherwise. Before 0.2.1 this
+was a global enqueue — every page paid for every variant of every component.
+
+**One asymmetry worth knowing:** Button emits no inline variant CSS. Its four
+variants change *which* tokens are used rather than what a token points at, so they
+live as ordinary rules in `component.css` and its `variants.json` entries are empty.
+That is expected, and a test pins it down so it is not later mistaken for a bug.
+
+---
+
+## Composition: the part that is not obvious
+
+Service Card renders a `.wpds-button` inside itself. Under naive on-demand loading,
+Button's CSS loads only when a **Button block** is present — so a page of nothing but
+Service Cards rendered every call-to-action as a plain underlined link.
+
+That was a real defect. The fix is a manifest declaration:
+
+```json
+"uses": [ "wpds/button" ]
+```
+
+which the registry translates into a genuine WordPress stylesheet dependency.
+WordPress then pulls Button's CSS in whenever — and only when — a Service Card is on
+the page.
+
+### Why the wiring is transitive
+
+The first implementation wired direct edges. That breaks on a chain whose middle link
+ships no stylesheet:
+
+```
+hero  →  container  →  button
+         (no CSS of its own)
+```
+
+Hero would depend on Container's style handle, which does not exist, and Button's CSS
+would never arrive. WPDS therefore resolves the **transitive closure** and wires
+every dependency that actually has a handle. A fixture reproducing exactly this
+three-link chain guards it permanently
+(`RegistryTest::test_transitive_css_survives_a_dependency_that_ships_no_stylesheet`).
+
+See [`COMPOSITION.md`](COMPOSITION.md).
+
+---
+
+## Measured
+
+Twenty Twenty-Four inlines its own global styles into the document, so those bytes
+land in the HTML rather than in a stylesheet request. The WPDS column counts
+everything WPDS contributes, linked or inlined.
+
+| Page | WPDS CSS | Handles loaded |
 |---|---|---|
-| Services POC | 3 × Service Card | `wpds-tokens`, `wpds-service-card-style` (+ inline variant CSS), `wpds-button-style` (via `uses`) |
-| Button Only | 1 × Button | `wpds-tokens`, `wpds-button-style` |
+| Empty page | 3.2 KB | `wpds-tokens` |
+| 1 Service Card | 7.9 KB | tokens, service-card, **button** (composition) |
+| 3 Service Cards | 7.9 KB | same |
+| 10 Service Cards | 7.9 KB | same |
+| 50 Service Cards | 7.9 KB | same |
+| 1 Button only | 5.3 KB | tokens, button — **no service-card CSS** |
+| All three components | 9.2 KB | tokens, card, service-card, button |
 
-Card CSS appears on neither page — it has no block on either.
+Three properties this establishes:
 
-Note: Button's `variants.json` currently defines no token overrides (its four variants are
-plain class selectors living in `component.css`), so it produces **no** inline variant CSS.
-Service Card and Card do produce it. That difference is visible in the page source and is
-expected, not a bug.
+1. **Flat in instance count.** 1 card and 50 cards cost the same 7.9 KB. Component
+   CSS is per-component, not per-instance.
+2. **Proportional to components used, not library size.** The Button-only page never
+   sees Service Card's stylesheet. A page using 3 of a 50-component library will
+   still load 3 components' CSS.
+3. **Composition is visible and directional.** Service Card pages pull Button's CSS;
+   Button pages do not pull Service Card's.
 
-## What WordPress does on top
+Both directions are asserted in `frontend.spec.js`, so this cannot regress quietly.
 
-WordPress may *inline* a small block stylesheet instead of emitting a `<link>`
-(`wp_maybe_inline_styles`, driven by `styles_inline_size_limit`). Both forms appear in the
-POC output. This is core behaviour, applies equally to core blocks, and does not change
-which components' CSS is loaded — only how it is delivered.
+---
 
-## Roadmap (not in 0.2.1)
+## HTTP requests
 
-- **Used-variant pruning.** Today a component ships CSS for *all* its variants once it is on
-  the page. Emitting only the variants actually used is a further win for components with
-  many variants; it needs render-time collection, so it is a performance milestone.
-- **Critical-token subsetting.** Emit only the token subset a page's components declare in
-  `design.tokens`, keeping the full sheet as a fallback.
-- Both are measured-first: no change lands without a before/after byte count and a
-  frontend render benchmark.
+WPDS adds at most one request. WordPress inlines stylesheets below
+`styles_inline_size_limit` (20 KB by default) via `wp_maybe_inline_styles`, and every
+WPDS stylesheet is comfortably under it — so on most pages WPDS CSS arrives with no
+extra round trip at all.
+
+A site can tune the threshold:
+
+```php
+add_filter( 'styles_inline_size_limit', function () {
+	return 40000;
+} );
+```
+
+WPDS does not touch this. It is a site-wide decision that affects every plugin, and
+a framework should not make it on the site's behalf.
+
+---
+
+## Zero front-end JavaScript
+
+WPDS ships **0.0 KB** of front-end JS on every page measured. React is an
+editor-only dependency: `build/index.js` is enqueued on
+`enqueue_block_editor_assets` and nowhere else. Static components save plain markup;
+dynamic components render in PHP. Asserted by
+`frontend.spec.js::no React is shipped to the front end`.
+
+---
+
+## Not optimised, on purpose
+
+| Idea | Saving | Why not |
+|---|---|---|
+| Prune unused variant CSS | a few hundred bytes | Requires knowing which variants a page uses before styles are enqueued. Real complexity, unreal saving. |
+| Subset tokens per page | ~1–2 KB | Breaks the global-token guarantee for anything rendered later in the page. |
+| Concatenate component CSS | one request | Core already inlines these files; concatenating would *increase* bytes on pages using few components. |
+
+Numbers first. See [`PERFORMANCE.md`](PERFORMANCE.md) for the full baseline and the
+conditions under which each of these becomes worth doing.

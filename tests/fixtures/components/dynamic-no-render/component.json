@@ -1,0 +1,6 @@
+{
+  "name": "fixture/no-render",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "dynamic"
+}

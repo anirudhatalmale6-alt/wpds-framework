@@ -17,6 +17,11 @@ namespace WPDS;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * The framework's icon registry.
+ *
+ * PUBLIC API: `registry()`, `resolve()`, `names()`, `exists()` and the `wpds/icons` filter.
+ */
 class Icons {
 
 	/**
@@ -54,5 +59,28 @@ class Icons {
 	public static function resolve( $name ) {
 		$registry = self::registry();
 		return isset( $registry[ $name ] ) ? $registry[ $name ] : null;
+	}
+
+	/**
+	 * Every icon name currently registered.
+	 *
+	 * @since 0.3.0
+	 *
+	 * @return string[]
+	 */
+	public static function names() {
+		return array_keys( self::registry() );
+	}
+
+	/**
+	 * Whether an icon name resolves.
+	 *
+	 * @since 0.3.0
+	 *
+	 * @param string $name Icon name.
+	 * @return bool
+	 */
+	public static function exists( $name ) {
+		return null !== self::resolve( $name );
 	}
 }

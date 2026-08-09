@@ -1,0 +1,28 @@
+{
+  "name": "fixture/basic",
+  "title": "Basic Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "content": {
+    "label": {
+      "type": "string",
+      "default": "Hi"
+    }
+  },
+  "structure": {
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "loud"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-color-primary"
+    ],
+    "instanceOverrides": []
+  }
+}

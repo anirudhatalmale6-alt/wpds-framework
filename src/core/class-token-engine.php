@@ -1,7 +1,27 @@
 <?php
 /**
- * Token Engine — emits the design-token CSS layer and merges it with WordPress's
- * native design system (theme.json / Global Styles) WITHOUT competing with it.
+ * Token Engine — emits the design-token layer and merges it with WordPress's native
+ * design system (theme.json / Global Styles) WITHOUT competing with it.
+ *
+ * THE TOKEN CASCADE
+ *
+ *     Primitive tokens      --wpds-radius-4: 16px
+ *            ↓              (raw values; no component reads these directly)
+ *     Semantic tokens       --wpds-radius-card: var(--wpds-radius-4)
+ *            ↓              (what components consume)
+ *     Component tokens      the subset a component declares in design.tokens
+ *            ↓
+ *     Variant tokens        .wpds-card--elevated { --wpds-radius-card: ... }
+ *            ↓
+ *     Instance overrides    style="--wpds-radius-card: ..."  (opt-in, whitelisted)
+ *
+ * Each level is expressed with `var()` rather than a copied value, so a change at
+ * any level flows downward automatically. That is the mechanism behind the promise
+ * that a developer can redesign the system at the token level without touching a
+ * single component instance.
+ *
+ * Precedence is ordinary CSS custom-property cascade — no `!important` anywhere, so
+ * a theme can always win.
  *
  * @package WPDS
  */
@@ -10,26 +30,207 @@ namespace WPDS;
 
 defined( 'ABSPATH' ) || exit;
 
+/**
+ * Loads, validates and emits design tokens.
+ *
+ * PUBLIC API: `tokens()`, `token_version()`, `validate_tokens()`, `deprecations()`.
+ */
 class Token_Engine {
+
+	/** Token name segments: lowercase, digits, hyphens. */
+	const SEGMENT_PATTERN = '/^[a-z][a-z0-9-]*$/';
+
+	/**
+	 * Cached, filtered token source.
+	 *
+	 * @var array|null
+	 */
+	protected $cache = null;
 
 	/**
 	 * Hook into WordPress.
+	 *
+	 * @internal
+	 *
+	 * @return void
 	 */
 	public function init() {
-		// Level 1: enqueue the generated token custom-property layer, front and editor.
+		// Level 1: the generated custom-property layer, front end and editor.
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_tokens' ) );
 		add_action( 'enqueue_block_assets', array( $this, 'enqueue_tokens' ) );
 
-		// Ship our theme.json fragment via the NON-destructive default-data filter,
-		// so the active theme still merges AFTER us and always wins (§2.4 rule 2).
+		// Ship our theme.json fragment through the NON-destructive default-data filter,
+		// so the active theme merges AFTER us and always wins.
 		add_filter( 'wp_theme_json_data_default', array( $this, 'merge_theme_json' ) );
 
-		// Level 2: allow sites/plugins to override tokens with inline CSS.
+		// Level 2: sites and plugins override tokens with inline CSS.
 		add_action( 'wp_enqueue_scripts', array( $this, 'emit_overrides' ), 20 );
 	}
 
 	/**
+	 * The token source: `tokens/tokens.json` after the `wpds/tokens` filter.
+	 *
+	 * @return array{version:string,primitives:array,semantic:array,deprecated:array}
+	 */
+	public function tokens() {
+		if ( null !== $this->cache ) {
+			return $this->cache;
+		}
+
+		$data = array();
+		$file = defined( 'WPDS_DIR' ) ? WPDS_DIR . 'tokens/tokens.json' : '';
+		if ( $file && file_exists( $file ) ) {
+			$decoded = json_decode( file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( is_array( $decoded ) ) {
+				$data = $decoded;
+			} else {
+				Diagnostics::error( 'tokens/tokens.json', 'Not valid JSON: ' . json_last_error_msg() . '.' );
+			}
+		}
+
+		$data += array(
+			'version'    => defined( 'WPDS_VERSION' ) ? WPDS_VERSION : '0.0.0',
+			'primitives' => array(),
+			'semantic'   => array(),
+			'deprecated' => array(),
+		);
+
+		/**
+		 * Filter the token source before it is used (Extension API).
+		 *
+		 * Adding a semantic token here makes it available to every component; the
+		 * generated stylesheet is rebuilt by `bin/tokens-build.php`, so a filter that
+		 * adds tokens at runtime should pair with `wpds/token_overrides` to emit them.
+		 *
+		 * @since 0.2.0
+		 *
+		 * @param array $data Decoded tokens.json.
+		 */
+		$this->cache = apply_filters( 'wpds/tokens', $data );
+
+		return $this->cache;
+	}
+
+	/**
+	 * Validate a token source.
+	 *
+	 * @param array $data Token source (defaults to {@see tokens()}).
+	 * @return string[] Zero or more problems.
+	 */
+	public function validate_tokens( array $data = null ) {
+		$data   = null === $data ? $this->tokens() : $data;
+		$errors = array();
+
+		if ( ! preg_match( '/^\d+\.\d+\.\d+/', (string) $data['version'] ) ) {
+			$errors[] = sprintf( 'Token "version" (%s) must be SemVer, e.g. "0.3.0".', $data['version'] );
+		}
+
+		foreach ( $data['primitives'] as $group => $entries ) {
+			if ( ! preg_match( self::SEGMENT_PATTERN, (string) $group ) ) {
+				$errors[] = sprintf( 'Invalid primitive group "%s".', $group );
+				continue;
+			}
+			if ( ! is_array( $entries ) ) {
+				$errors[] = sprintf( 'Primitive group "%s" must be an object.', $group );
+				continue;
+			}
+			foreach ( $entries as $key => $value ) {
+				// Numeric scale keys ("1", "4") are the convention for ordered ramps.
+				if ( ! preg_match( '/^[a-z0-9][a-z0-9-]*$/', (string) $key ) ) {
+					$errors[] = sprintf( 'Invalid primitive key "%s.%s".', $group, $key );
+				}
+				if ( ! is_scalar( $value ) ) {
+					$errors[] = sprintf( 'Primitive "%s.%s" must be a scalar CSS value.', $group, $key );
+				}
+			}
+		}
+
+		foreach ( $data['semantic'] as $name => $value ) {
+			if ( ! preg_match( self::SEGMENT_PATTERN, (string) $name ) ) {
+				$errors[] = sprintf( 'Invalid semantic token name "%s". Expected e.g. "radius-card".', $name );
+			}
+			if ( ! is_scalar( $value ) ) {
+				$errors[] = sprintf( 'Semantic token "%s" must be a scalar value.', $name );
+				continue;
+			}
+			// Every {group.key} reference must resolve, or the emitted CSS is dead.
+			if ( preg_match_all( '/\{([a-z0-9-]+)\.([a-z0-9-]+)\}/i', (string) $value, $matches, PREG_SET_ORDER ) ) {
+				foreach ( $matches as $match ) {
+					if ( ! isset( $data['primitives'][ $match[1] ][ $match[2] ] ) ) {
+						$errors[] = sprintf(
+							'Semantic token "%s" references unknown primitive "%s".',
+							$name,
+							$match[0]
+						);
+					}
+				}
+			}
+		}
+
+		foreach ( $data['deprecated'] as $old => $spec ) {
+			if ( ! preg_match( self::SEGMENT_PATTERN, (string) $old ) ) {
+				$errors[] = sprintf( 'Invalid deprecated token name "%s".', $old );
+				continue;
+			}
+			if ( ! is_array( $spec ) || empty( $spec['replacement'] ) ) {
+				$errors[] = sprintf( 'Deprecated token "%s" must declare a "replacement".', $old );
+				continue;
+			}
+			if ( ! isset( $data['semantic'][ $spec['replacement'] ] ) && ! $this->is_primitive( $data, $spec['replacement'] ) ) {
+				$errors[] = sprintf(
+					'Deprecated token "%s" points at "%s", which does not exist.',
+					$old,
+					$spec['replacement']
+				);
+			}
+		}
+
+		return $errors;
+	}
+
+	/**
+	 * Deprecated token aliases, old name => spec.
+	 *
+	 * A renamed token keeps working: the build emits `--wpds-old: var(--wpds-new)`,
+	 * so third-party CSS written against the old name is not broken by the rename.
+	 * The alias is removed only in the major release named by `removeIn`.
+	 *
+	 * @return array<string,array{replacement:string,since:string,removeIn:string}>
+	 */
+	public function deprecations() {
+		$data = $this->tokens();
+		return is_array( $data['deprecated'] ) ? $data['deprecated'] : array();
+	}
+
+	/**
+	 * Whether a flat name matches a primitive (`color-blue-600` → color.blue-600).
+	 *
+	 * @internal
+	 *
+	 * @param array  $data Token source.
+	 * @param string $name Flat token name.
+	 * @return bool
+	 */
+	protected function is_primitive( array $data, $name ) {
+		foreach ( $data['primitives'] as $group => $entries ) {
+			if ( ! is_array( $entries ) ) {
+				continue;
+			}
+			foreach ( array_keys( $entries ) as $key ) {
+				if ( "$group-$key" === $name ) {
+					return true;
+				}
+			}
+		}
+		return false;
+	}
+
+	/**
 	 * Enqueue build/tokens.css (generated from tokens/tokens.json).
+	 *
+	 * @internal
+	 *
+	 * @return void
 	 */
 	public function enqueue_tokens() {
 		$rel = 'build/tokens.css';
@@ -43,6 +244,8 @@ class Token_Engine {
 	/**
 	 * Merge WPDS palette presets into theme.json defaults (non-destructive).
 	 *
+	 * @internal
+	 *
 	 * @param \WP_Theme_JSON_Data $theme_json Incoming default theme.json data.
 	 * @return \WP_Theme_JSON_Data
 	 */
@@ -51,7 +254,7 @@ class Token_Engine {
 		if ( ! file_exists( $fragment_file ) || ! is_object( $theme_json ) || ! method_exists( $theme_json, 'update_with' ) ) {
 			return $theme_json;
 		}
-		$fragment = json_decode( file_get_contents( $fragment_file ), true );
+		$fragment = json_decode( file_get_contents( $fragment_file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		if ( is_array( $fragment ) ) {
 			$theme_json->update_with( $fragment );
 		}
@@ -59,15 +262,22 @@ class Token_Engine {
 	}
 
 	/**
-	 * Emit Level-2 site token overrides (from the wpds/token_overrides filter) as
-	 * a single :root inline block. No !important — pure cascade precedence.
+	 * Emit Level-2 site token overrides as a single `:root` inline block.
+	 *
+	 * No `!important` — pure cascade precedence.
+	 *
+	 * @internal
+	 *
+	 * @return void
 	 */
 	public function emit_overrides() {
 		/**
-		 * Filter: add or override WPDS tokens at the site level.
+		 * Filter: add or override WPDS tokens at the site level (Extension API).
 		 *
-		 * @param array $overrides Map of token-name (without --) => value.
-		 * @param array $ctx       Context.
+		 * @since 0.2.0
+		 *
+		 * @param array $overrides Map of token name (without the `--wpds-` prefix) => value.
+		 * @param array $ctx       Reserved for context.
 		 */
 		$overrides = apply_filters( 'wpds/token_overrides', array(), array() );
 		if ( empty( $overrides ) || ! is_array( $overrides ) ) {
@@ -75,26 +285,35 @@ class Token_Engine {
 		}
 		$decls = '';
 		foreach ( $overrides as $name => $value ) {
-			$name = preg_replace( '/[^a-z0-9-]/', '', $name );
-			$decls .= sprintf( '--wpds-%s:%s;', $name, esc_attr( $value ) );
+			$name = preg_replace( '/[^a-z0-9-]/', '', (string) $name );
+			if ( '' === $name || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$value = Component_API::safe_css_value( (string) $value );
+			if ( '' === $value ) {
+				Diagnostics::warn( 'wpds/token_overrides', sprintf( 'Rejected an unsafe value for token "%s".', $name ) );
+				continue;
+			}
+			$decls .= sprintf( '--wpds-%s:%s;', $name, $value );
+		}
+		if ( '' === $decls ) {
+			return;
 		}
 		wp_add_inline_style( 'wpds-tokens', ':root{' . $decls . '}' );
 	}
 
 	/**
-	 * Cache-busting version derived from the token source version + file mtime.
+	 * Cache-busting version derived from the token source version + build mtime.
 	 *
 	 * @return string
 	 */
-	protected function token_version() {
-		$src = WPDS_DIR . 'tokens/tokens.json';
-		$ver = WPDS_VERSION;
-		if ( file_exists( $src ) ) {
-			$json = json_decode( file_get_contents( $src ), true );
-			if ( isset( $json['version'] ) ) {
-				$ver = $json['version'];
-			}
-			$ver .= '.' . filemtime( WPDS_DIR . 'build/tokens.css' );
+	public function token_version() {
+		$data = $this->tokens();
+		$ver  = (string) $data['version'];
+
+		$built = WPDS_DIR . 'build/tokens.css';
+		if ( file_exists( $built ) ) {
+			$ver .= '.' . filemtime( $built );
 		}
 		return $ver;
 	}

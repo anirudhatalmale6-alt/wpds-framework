@@ -9,21 +9,14 @@
  * @package WPDS
  */
 
-define( 'ABSPATH', true ); // Satisfy the guard in core classes.
-
-// Minimal shims for the two WP helpers Variant_System uses (CLI context only).
-if ( ! function_exists( 'trailingslashit' ) ) {
-	function trailingslashit( $s ) { return rtrim( $s, '/\\' ) . '/'; }
-}
-if ( ! function_exists( 'sanitize_html_class' ) ) {
-	function sanitize_html_class( $c ) { return preg_replace( '/[^A-Za-z0-9_-]/', '', (string) $c ); }
-}
-if ( ! function_exists( 'apply_filters' ) ) {
-	function apply_filters( $tag, $value ) { return $value; }
-}
+/*
+ * Reuse the ONE WordPress shim layer (tests/bootstrap.php) rather than keeping a
+ * second, partial copy here. The compilers this script drives are the real ones,
+ * so they must see the same helpers the test suite gives them.
+ */
+require __DIR__ . '/../tests/bootstrap.php';
 
 $root = dirname( __DIR__ );
-require "$root/src/core/class-variant-system.php";
 
 $variants = new WPDS\Variant_System();
 

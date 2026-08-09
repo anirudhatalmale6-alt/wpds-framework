@@ -1,0 +1,16 @@
+{
+  "name": "fixture/variant-drift",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static",
+  "structure": {
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "quiet"
+      ],
+      "default": "default"
+    }
+  }
+}

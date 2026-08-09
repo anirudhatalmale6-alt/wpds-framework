@@ -3,7 +3,11 @@
  * Author edits CONTENT (text, url) + STRUCTURE (variant, size). No design controls.
  */
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, RichText } from '@wordpress/block-editor';
+import {
+	useBlockProps,
+	InspectorControls,
+	RichText,
+} from '@wordpress/block-editor';
 import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 
 export default function Edit( { attributes, setAttributes } ) {

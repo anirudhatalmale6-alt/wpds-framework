@@ -1,5 +1,5 @@
 # WPDS — WordPress Design System Framework
-## Architecture Specification v0.2.0
+## Architecture Specification v0.3.0
 
 A component framework and design-token system for native Gutenberg. WPDS lets
 developers author reusable, token-driven components (Button, Card, Service Card,
@@ -7,6 +7,27 @@ Hero, CTA, …) where **content is per-instance** and **design is per-component*
 so a single design-token change propagates to every instance on every page.
 
 No dependency on Kadence or any specific theme.
+
+> **v0.3.0 — framework stabilisation.** The core contract below is now locked and
+> covered by automated tests. What changed from v0.2.0:
+> 1. **Manifest validation is strict** (§4). A malformed `component.json` no longer
+>    registers; every rejection is reported through the new Diagnostics subsystem.
+> 2. **Composition is a first-class subsystem** (§7). Components declare `uses`, and
+>    the framework resolves the graph **transitively**, with cycle detection and
+>    missing-dependency reporting.
+> 3. **The public API is drawn explicitly** — `WPDS\Framework` is the facade;
+>    everything else is `@internal`. See [`docs/PUBLIC-API.md`](docs/PUBLIC-API.md).
+> 4. **Token deprecation is implemented** (§2, §10). A renamed token keeps resolving
+>    through an emitted alias until the major release named in `removeIn`.
+> 5. **The Pattern Library is removed from this specification.** It was described in
+>    v0.2.0 but never built, and a diagram that shows unbuilt subsystems is worse than
+>    one that shows fewer. It returns when there is code behind it.
+> 6. **Verification is automated** (§15): 125 unit tests, 27 end-to-end tests and CI
+>    on every push, replacing the manual checklist.
+>
+> **Scope note.** The component library is deliberately still Button, Card and Service
+> Card. Between them they exercise every mechanism in this specification; the library
+> grows only now that the contract underneath it is stable.
 
 > **v0.2.0 changelog (review clarifications from Srinivas):**
 > 1. Dynamic rendering is **no longer mandatory** — added an explicit dynamic-vs-static
@@ -18,8 +39,6 @@ No dependency on Kadence or any specific theme.
 > 5. Caching: **baseline-and-benchmark first**, no fragment cache in v1 unless measured (§11).
 > 6. Added the **Content / Structure / Design / Behavior** four-category separation as a
 >    core principle, documented per component (§0.1, §4).
-
----
 
 ## 0. Design Principles (the non-negotiables)
 
@@ -55,44 +74,65 @@ per instance; DESIGN and BEHAVIOR are not, unless a component explicitly opts in
 
 ## 1. System Architecture
 
+The eight subsystems below are the stable foundation. The component library sits on
+top of them; adding components does not change this layer.
+
 ```
-                          ┌─────────────────────────────┐
-                          │        WPDS Core             │
-                          │  (plugin: wpds-framework)    │
-                          └──────────────┬──────────────┘
+                          ┌──────────────────────────────┐
+                          │          WPDS Core            │
+                          │   facade: WPDS\Framework      │
+                          │   entry point: wpds()         │
+                          └──────────────┬───────────────┘
                                          │ boots
-     ┌───────────────┬───────────────┬───┴───────────┬───────────────┬───────────────┐
-     ▼               ▼               ▼               ▼               ▼               ▼
-┌──────────┐  ┌──────────────┐  ┌───────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────┐
-│  Token   │  │  Component   │  │ Component │  │ Variant  │  │ Pattern  │  │  Extension   │
-│  Engine  │  │  Registry    │  │   API     │  │  System  │  │ Library  │  │     API      │
-└────┬─────┘  └──────┬───────┘  └─────┬─────┘  └────┬─────┘  └────┬─────┘  └──────┬───────┘
-     │ emits         │ discovers,     │ compiles    │ classes +   │ composes      │ hooks/
-     │ CSS-var        │ compiles &     │ manifest ->  │ token        │ components     │ filters for
-     │ cascade        │ registers      │ block.json  │ overrides   │ into sections │ 3rd parties
-     ▼               ▼                ▼             ▼             ▼               ▼
-        ┌───────────────────────────────────────────────────────────────────┐
-        │                     Components (self-contained)                    │
-        │   button/  card/  service-card/  hero/  cta/  pricing-card/ ...    │
-        │   each: component.json → block.json · edit.js · render.php / save  │
-        │                          · component.css                          │
-        └───────────────────────────────────────────────────────────────────┘
+   ┌──────────────┬──────────────┬───────┴──────┬──────────────┬──────────────┐
+   ▼              ▼              ▼              ▼              ▼              ▼
+┌────────┐  ┌───────────┐  ┌───────────┐  ┌──────────┐  ┌────────────┐  ┌───────────┐
+│ Token  │  │ Component │  │ Component │  │ Variant  │  │ Dependency │  │ Extension │
+│ Engine │  │ Registry  │  │    API    │  │  System  │  │  Resolver  │  │    API    │
+└───┬────┘  └─────┬─────┘  └─────┬─────┘  └────┬─────┘  └─────┬──────┘  └─────┬─────┘
+    │ emits       │ discovers    │ validates   │ compiles    │ resolves      │ hooks
+    │ the CSS     │ + registers  │ + compiles  │ token       │ `uses`,       │ for third
+    │ custom-     │ components   │ manifests   │ overrides   │ transitively  │ parties
+    │ property    │              │             │             │               │
+    │ cascade     │              │             │             │               │
+    ▼             ▼              ▼             ▼             ▼               ▼
+        ┌────────────────────────────────────────────────────────────────┐
+        │                  Components (self-contained)                    │
+        │              button/    card/    service-card/                  │
+        │   each: component.json → block.json · edit.js                   │
+        │         · render.php (dynamic) or save.js (static)              │
+        │         · component.css · variants.json                         │
+        └────────────────────────────────────────────────────────────────┘
                                          │
                                          ▼
                               Pages / Templates / FSE
 ```
 
+Two cross-cutting subsystems complete the eight:
+
+- **Static/Dynamic rendering** — a per-component strategy chosen by the decision rule
+  in §3, not a framework-wide mode.
+- **Asset management** — the registry's translation of component CSS, variant CSS and
+  the composition graph into WordPress stylesheet handles and dependencies (§11.1).
+
+Every problem any subsystem detects goes to one place, **Diagnostics**: recorded,
+shown to administrators as an admin notice, and readable from `wpds()->diagnostics()`.
+A component either registers correctly or explains why it did not.
+
 Layered mental model:
 
 ```
-Framework
-├── Design Tokens      → CSS custom-property cascade (Token Engine)
-├── Component Registry → discovery + compile + registration
-├── Component API      → the contract every component implements
-├── Components         → dynamic OR static blocks (content = attributes)
-├── Variants           → named token/class overrides of a component
-├── Patterns           → pre-composed sections built from components
-└── Extension API      → hooks/filters for third-party components & tokens
+WPDS Core
+├── Token Engine          → CSS custom-property cascade, deprecation aliases
+├── Component Registry    → discovery, validation, registration, asset wiring
+├── Component API         → the contract every component implements
+├── Variant System        → named token overrides of the same component
+├── Composition           → `uses` → transitive dependency resolution
+├── Static/Dynamic        → per-component rendering strategy
+├── Extension API         → hooks and filters for third parties
+└── Asset Management      → on-demand CSS, per component and per page
+        ↑
+   Component library sits on top and adds nothing to this layer
 ```
 
 ---
@@ -389,17 +429,38 @@ Interactivity islands. No React on the frontend.
 ---
 
 ## 10. Versioning, Migration & Backward Compatibility
-- **SemVer** for framework + per-component (`component.json.version`).
-- Public API (hooks, filters, manifest schema, token names) under a documented stability
-  policy; breaking changes only on majors.
-- Deprecations: old token names aliased one major; old attribute shapes via block
-  `deprecations` + migration map.
-- `tokens.json` carries a `version`; cache keys include it.
-- WP-CLI: `wp wpds migrate`, `wp wpds tokens:build`, `wp wpds doctor`.
+
+**Implemented in 0.3.0.** Full policy: [`docs/VERSIONING.md`](docs/VERSIONING.md).
+
+- **Three independent versions** — framework (`WPDS_VERSION`), component
+  (`component.json.version`), tokens (`tokens.json.version`), all SemVer. A test
+  asserts the framework version, `package.json` and the token version agree, because
+  three files is three chances to ship a mismatch.
+- **An explicit public API.** Only what [`docs/PUBLIC-API.md`](docs/PUBLIC-API.md)
+  lists is stable; everything else is `@internal` and may change in a patch.
+  `PublicApiTest` asserts every documented method exists with its documented
+  required-argument count, so narrowing one fails CI.
+- **Component compatibility declarations** — `"requires": { "wpds": ">=0.3.0" }`. A
+  component whose constraint is not satisfied does not register, and says so.
+- **Token deprecation, implemented.** A renamed token is recorded in `tokens.json`
+  with `replacement`, `since` and `removeIn`; the build emits a live alias
+  (`--wpds-old: var(--wpds-new)`) so third-party CSS keeps working — and keeps
+  tracking the new value — until the named major release. `bin/lint.php` fails if
+  first-party CSS still uses a deprecated name, so the framework migrates itself
+  immediately.
+- **Attribute shapes** — static components use WordPress `deprecated` entries so
+  existing content keeps parsing.
+- Nothing is removed without a deprecation period of at least one minor release, and
+  never in a patch.
+
+*Not yet built:* the WP-CLI commands (`wp wpds migrate`, `tokens:build`, `doctor`)
+described in v0.2.0. `bin/tokens-build.php` and `bin/lint.php` cover the build and
+doctor cases from the command line today; the WP-CLI wrappers are a convenience,
+not a contract.
 
 ---
 
-## 11. Performance Strategy (v0.2.0 — baseline first)
+## 11. Performance Strategy (baseline first — measured in 0.3.0)
 
 **We do NOT ship object-cache fragment caching in v1.** Order of work:
 1. Build a clean baseline (static where possible per §3, on-demand per-block CSS, single
@@ -444,12 +505,32 @@ A page using 3 components loads CSS for 3 components — never 50.
 > Measured evidence for both points: [`docs/CSS-LOADING.md`](docs/CSS-LOADING.md) and
 > [`docs/VERIFICATION-REPORT.md`](docs/VERIFICATION-REPORT.md).
 
-**Roadmap (later performance milestone), tracked, not blocking:**
+- **Transitive resolution (0.3.0).** Composition is wired as the transitive closure,
+  not direct edges. A chain such as `hero → container → button` loads Button's CSS
+  even when Container ships no stylesheet of its own — direct-edge wiring loses that
+  chain silently, and a fixture now guards it.
+
+**Measured, 0.3.0** — full numbers in [`docs/PERFORMANCE.md`](docs/PERFORMANCE.md):
+
+| | |
+|---|---|
+| WPDS CSS, empty page | 3.2 KB (tokens only) |
+| WPDS CSS, 1 *or* 50 Service Cards | 7.9 KB — flat in instance count |
+| WPDS CSS, Button-only page | 5.3 KB, no Service Card CSS |
+| WPDS front-end JavaScript | **0.0 KB** on every page |
+| Dynamic render, per instance | 0.039 ms (≈2 ms for 50 cards) |
+| Registration, per component | ≈0.23 ms, once per request |
+
+**Roadmap, tracked and explicitly not done yet** — each has a measured saving and a
+stated condition for revisiting:
+- Fragment/object caching for dynamic components — would save ~2 ms on a 50-card
+  page in exchange for invalidation logic and a stale-markup failure mode. Revisit
+  when a component does genuinely expensive work.
+- Purging unused variant classes per page — a few hundred bytes; needs page contents
+  known before styles are enqueued.
+- Lazy manifest loading — nothing to save at three components, ≈11 ms at fifty. This
+  is the first thing to do if registration cost becomes visible.
 - Critical-CSS inlining for above-the-fold components.
-- Optional single concatenated+cached bundle for sites that prefer one request over many
-  small per-block files (HTTP/1.1 hosts).
-- Purge/tree-shake unused variant classes per page.
-- Fragment/object caching for expensive dynamic components — only if §11 benchmarks warrant.
 
 ---
 
@@ -467,21 +548,36 @@ keyboard-operable interactives; `prefers-reduced-motion` honored.
 ## 13. Folder Structure (repository)
 ```
 wpds-framework/
-├── wpds-framework.php
-├── composer.json  package.json
-├── LICENSE  README.md  readme.txt
-├── CONTRIBUTING.md  CODE_OF_CONDUCT.md  SECURITY.md  CHANGELOG.md
-├── tokens/ tokens.json  theme-fragment.json
+├── wpds-framework.php          plugin bootstrap + wpds() entry point
+├── composer.json  package.json  webpack.config.js
+├── .phpcs.xml.dist  phpunit.xml.dist  playwright.config.js  .eslintrc.js  .wp-env.json
+├── LICENSE  README.md  CONTRIBUTING.md  CHANGELOG.md  ARCHITECTURE.md
+├── tokens/                     tokens.json  theme-fragment.json
 ├── src/
-│   ├── core/ class-registry.php class-token-engine.php class-component-api.php
-│   │         class-variant-system.php class-extension-api.php
-│   ├── components/ button/ card/ service-card/ ...
-│   └── patterns/
-├── build/                      (compiled blocks + tokens.css)
-├── bin/ compile  tokens-build  (WP-CLI + build scripts)
-├── tests/ php/ (PHPUnit)  e2e/ (Playwright)
-└── .github/workflows/          (CI)
+│   ├── core/                   class-framework.php        (public facade)
+│   │                           class-registry.php
+│   │                           class-component-api.php
+│   │                           class-token-engine.php
+│   │                           class-variant-system.php
+│   │                           class-dependency-resolver.php
+│   │                           class-extension-api.php
+│   │                           class-diagnostics.php
+│   │                           class-icons.php
+│   ├── components/             button/  card/  service-card/
+│   └── index.js                the single editor bundle entry
+├── build/                      committed: index.js, tokens.css, components.css
+├── bin/                        tokens-build  demo-build  lint  lint-php  benchmark-*
+├── docs/                       the documentation set
+├── tests/
+│   ├── bootstrap.php           the one WordPress shim layer
+│   ├── phpunit/                unit suite
+│   ├── fixtures/components/    deliberately broken components
+│   └── e2e/                    Playwright specs + mu-plugins helper
+└── .github/workflows/ci.yml
 ```
+
+`src/patterns/` appeared in the v0.2.0 layout and does not exist: the Pattern Library
+was specified but never built, and is out of scope until the component library phase.
 Per component:
 ```
 service-card/

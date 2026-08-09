@@ -1,0 +1,12 @@
+{
+  "component": "fixture/variant-drift",
+  "base": ".wpds-variant-drift",
+  "variants": {
+    "default": {},
+    "loud": {
+      "tokens": {
+        "--wpds-color-primary": "red"
+      }
+    }
+  }
+}

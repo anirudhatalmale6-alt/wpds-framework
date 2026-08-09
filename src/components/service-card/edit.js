@@ -7,7 +7,11 @@
  * the server's icon registry, so it matches the PHP render without a round-trip.
  */
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls, RichText } from '@wordpress/block-editor';
+import {
+	useBlockProps,
+	InspectorControls,
+	RichText,
+} from '@wordpress/block-editor';
 import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
 
 /**
@@ -15,14 +19,27 @@ import { PanelBody, SelectControl, TextControl } from '@wordpress/components';
  * (window.wpdsIcons, printed from WPDS\Icons::registry()). Unknown names fall
  * through to plain text, so emoji still work. This keeps the canvas preview
  * identical to the PHP render without duplicating the icon set in JS.
+ *
+ * @param {string} name Icon name.
+ * @return {string|null} Inline SVG, or null when the name is unknown.
  */
 function iconMarkup( name ) {
-	const registry = ( typeof window !== 'undefined' && window.wpdsIcons ) || {};
+	const registry =
+		( typeof window !== 'undefined' && window.wpdsIcons ) || {};
 	return registry[ name ] || null;
 }
 
 export default function Edit( { attributes, setAttributes } ) {
-	const { icon, title, description, buttonText, buttonUrl, variant, alignment, layout } = attributes;
+	const {
+		icon,
+		title,
+		description,
+		buttonText,
+		buttonUrl,
+		variant,
+		alignment,
+		layout,
+	} = attributes;
 	const blockProps = useBlockProps();
 	const svg = iconMarkup( icon );
 	const iconNames = Object.keys(
@@ -32,11 +49,18 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Content', 'wpds' ) } initialOpen={ true }>
+				<PanelBody
+					title={ __( 'Content', 'wpds' ) }
+					initialOpen={ true }
+				>
 					<TextControl
 						label={ __( 'Icon (name or emoji)', 'wpds' ) }
 						value={ icon }
-						help={ iconNames ? __( 'Available: ', 'wpds' ) + iconNames : undefined }
+						help={
+							iconNames
+								? __( 'Available: ', 'wpds' ) + iconNames
+								: undefined
+						}
 						onChange={ ( v ) => setAttributes( { icon: v } ) }
 					/>
 					<TextControl
@@ -51,7 +75,10 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 
-				<PanelBody title={ __( 'Structure', 'wpds' ) } initialOpen={ false }>
+				<PanelBody
+					title={ __( 'Structure', 'wpds' ) }
+					initialOpen={ false }
+				>
 					<SelectControl
 						label={ __( 'Variant', 'wpds' ) }
 						value={ variant }
@@ -103,7 +130,12 @@ export default function Edit( { attributes, setAttributes } ) {
 							dangerouslySetInnerHTML={ { __html: svg } }
 						/>
 					) : (
-						<span className="wpds-service-card__icon" aria-hidden="true">{ icon }</span>
+						<span
+							className="wpds-service-card__icon"
+							aria-hidden="true"
+						>
+							{ icon }
+						</span>
 					) }
 					<RichText
 						tagName="h3"
@@ -119,9 +151,13 @@ export default function Edit( { attributes, setAttributes } ) {
 						value={ description }
 						allowedFormats={ [] }
 						placeholder={ __( 'Short description…', 'wpds' ) }
-						onChange={ ( v ) => setAttributes( { description: v } ) }
+						onChange={ ( v ) =>
+							setAttributes( { description: v } )
+						}
 					/>
-					<span className="wpds-button wpds-button--primary">{ buttonText }</span>
+					<span className="wpds-button wpds-button--primary">
+						{ buttonText }
+					</span>
 				</div>
 			</div>
 		</>

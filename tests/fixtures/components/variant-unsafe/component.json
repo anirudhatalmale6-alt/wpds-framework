@@ -1,0 +1,6 @@
+{
+  "name": "fixture/variant-unsafe",
+  "title": "Fixture",
+  "version": "1.0.0",
+  "render": "static"
+}

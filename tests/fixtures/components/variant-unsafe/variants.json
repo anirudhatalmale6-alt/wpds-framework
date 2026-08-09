@@ -1,0 +1,12 @@
+{
+  "component": "fixture/variant-unsafe",
+  "base": ".wpds-variant-unsafe",
+  "variants": {
+    "evil": {
+      "tokens": {
+        "color": "red",
+        "--wpds-color-primary": "red;}body{display:none"
+      }
+    }
+  }
+}

@@ -297,7 +297,7 @@ test.describe( 'Third-party components', () => {
 	test( 'a token change restyles existing instances without re-saving the post', async ( {
 		page,
 	} ) => {
-		const { link } = await publishPageWithBlocks(
+		const { id, link } = await publishPageWithBlocks(
 			page,
 			'WPDS E2E — 3P propagation',
 			[

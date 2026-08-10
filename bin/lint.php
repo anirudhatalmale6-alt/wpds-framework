@@ -21,7 +21,7 @@
  */
 
 // The single WordPress shim layer, shared with the PHPUnit suite.
-require __DIR__ . '/../tests/bootstrap.php';
+require __DIR__ . '/wp-shim.php';
 
 /**
  * Run every project-level check.

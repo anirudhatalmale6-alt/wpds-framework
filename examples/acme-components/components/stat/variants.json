@@ -1,0 +1,17 @@
+{
+  "component": "acme/stat",
+  "base": ".acme-stat",
+  "variants": {
+    "default": {},
+    "primary": {
+      "tokens": {
+        "--wpds-acme-stat-value": "var(--wpds-color-primary)"
+      }
+    },
+    "success": {
+      "tokens": {
+        "--wpds-acme-stat-value": "var(--wpds-color-success)"
+      }
+    }
+  }
+}

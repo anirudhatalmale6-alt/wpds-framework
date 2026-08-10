@@ -112,6 +112,77 @@ class Token_Engine {
 	}
 
 	/**
+	 * The token file as written on disk, before any filter.
+	 *
+	 * Used to work out what a third party ADDED, which is the part the generated
+	 * stylesheet cannot possibly contain.
+	 *
+	 * @internal
+	 *
+	 * @return array
+	 */
+	protected function source() {
+		$file = defined( 'WPDS_DIR' ) ? WPDS_DIR . 'tokens/tokens.json' : '';
+		if ( ! $file || ! file_exists( $file ) ) {
+			return array( 'semantic' => array() );
+		}
+		$decoded = json_decode( file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+		return is_array( $decoded ) ? $decoded + array( 'semantic' => array() ) : array( 'semantic' => array() );
+	}
+
+	/**
+	 * Semantic tokens introduced by the `wpds/tokens` filter rather than by the file.
+	 *
+	 * `build/tokens.css` is generated from `tokens/tokens.json` at build time, so a
+	 * token a plugin adds at runtime is in the DATA but was never in the stylesheet.
+	 * Before 0.5.0 that meant `wpds/tokens` — the documented way to add a token —
+	 * changed nothing on the page, and a third-party component reading its own token
+	 * silently got no value at all. Found while building a component from outside the
+	 * framework.
+	 *
+	 * @since 0.5.0
+	 *
+	 * @return array<string,string> Token name (without the `--wpds-` prefix) => value.
+	 */
+	public function added_tokens() {
+		$filtered = $this->tokens();
+		$on_disk  = $this->source();
+
+		$added = array();
+		foreach ( $filtered['semantic'] as $name => $value ) {
+			if ( ! array_key_exists( $name, $on_disk['semantic'] ) ) {
+				$added[ $name ] = $value;
+			}
+		}
+		return $added;
+	}
+
+	/**
+	 * Resolve `{group.key}` references to live `var()` references.
+	 *
+	 * Mirrors the build script exactly: a copied literal would freeze the chain, so a
+	 * later change to the primitive would stop reaching the token.
+	 *
+	 * @internal
+	 *
+	 * @param string $value      Token value.
+	 * @param array  $primitives Primitive groups.
+	 * @return string
+	 */
+	protected function resolve_references( $value, array $primitives ) {
+		return preg_replace_callback(
+			'/\{([a-z0-9-]+)\.([a-z0-9-]+)\}/i',
+			function ( $matches ) use ( $primitives ) {
+				if ( ! isset( $primitives[ $matches[1] ][ $matches[2] ] ) ) {
+					return $matches[0];
+				}
+				return sprintf( 'var(--wpds-%s-%s)', $matches[1], $matches[2] );
+			},
+			$value
+		);
+	}
+
+	/**
 	 * Validate a token source.
 	 *
 	 * @param array $data Token source (defaults to {@see tokens()}).
@@ -305,7 +376,21 @@ class Token_Engine {
 		 * @param array $ctx       Reserved for context.
 		 */
 		$overrides = apply_filters( 'wpds/token_overrides', array(), array() );
-		if ( empty( $overrides ) || ! is_array( $overrides ) ) {
+		$overrides = is_array( $overrides ) ? $overrides : array();
+
+		/*
+		 * Tokens added through `wpds/tokens` are emitted FIRST, so an explicit
+		 * override of the same name still wins.
+		 */
+		$data  = $this->tokens();
+		$added = $this->added_tokens();
+		foreach ( $added as $name => $value ) {
+			if ( ! array_key_exists( $name, $overrides ) ) {
+				$overrides[ $name ] = $this->resolve_references( (string) $value, $data['primitives'] );
+			}
+		}
+
+		if ( empty( $overrides ) ) {
 			return;
 		}
 		$decls = '';

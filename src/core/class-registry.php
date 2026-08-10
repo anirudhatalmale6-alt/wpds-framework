@@ -282,8 +282,7 @@ class Registry {
 			return;
 		}
 
-		$slug = substr( $name, strpos( $name, '/' ) + 1 );
-		$base = 'wpds-' . $slug;
+		$base = self::base_class( $name );
 
 		$variant_errors = $this->variants->validate( $dir, $manifest );
 		foreach ( $variant_errors as $error ) {
@@ -340,6 +339,36 @@ class Registry {
 			'dir'      => $dir,
 			'manifest' => $manifest,
 		);
+	}
+
+	/**
+	 * The base CSS class for a component name.
+	 *
+	 * `wpds/button` → `wpds-button`, `acme/callout` → `acme-callout`.
+	 *
+	 * Derived from the VENDOR rather than hardcoded to `wpds-`. Hardcoding it meant a
+	 * third-party component called `acme/callout` rendered as `.wpds-callout`: it
+	 * squatted the framework's namespace, collided with any future first-party
+	 * component of the same slug, and collided with a second vendor using that slug.
+	 * Found while building a component from outside the plugin.
+	 *
+	 * First-party components keep `wpds-*` exactly as before, so no saved content,
+	 * theme override or documented class name changes.
+	 *
+	 * @since 0.5.0
+	 *
+	 * @param string $name Component name, e.g. `acme/callout`.
+	 * @return string Base CSS class.
+	 */
+	public static function base_class( $name ) {
+		$separator = strpos( $name, '/' );
+		if ( false === $separator ) {
+			return sanitize_html_class( $name );
+		}
+		$vendor = substr( $name, 0, $separator );
+		$slug   = substr( $name, $separator + 1 );
+
+		return sanitize_html_class( $vendor . '-' . $slug );
 	}
 
 	/**

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "acme/stat",
+  "title": "Stat",
+  "version": "1.0.0",
+  "render": "static",
+  "category": "acme-blocks",
+  "requires": {
+    "wpds": ">=0.5.0"
+  },
+  "content": {
+    "value": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "label": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    }
+  },
+  "structure": {
+    "align": {
+      "type": "enum",
+      "options": [
+        "start",
+        "center"
+      ],
+      "default": "center"
+    },
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "primary",
+        "success"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-acme-stat-size",
+      "--wpds-acme-stat-value",
+      "--wpds-color-muted",
+      "--wpds-font-body",
+      "--wpds-font-heading",
+      "--wpds-font-size-sm",
+      "--wpds-space-stack"
+    ],
+    "providesTokens": [],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "group"
+  }
+}

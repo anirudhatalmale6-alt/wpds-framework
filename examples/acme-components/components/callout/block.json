@@ -1,0 +1,43 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "acme/callout",
+  "title": "Callout",
+  "category": "acme-blocks",
+  "description": "An inline notice with an icon and an optional action. Built on WPDS.",
+  "textdomain": "acme-components",
+  "attributes": {
+    "icon": {
+      "type": "string",
+      "default": "zap"
+    },
+    "heading": {
+      "type": "string",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "default": ""
+    },
+    "buttonText": {
+      "type": "string",
+      "default": ""
+    },
+    "buttonUrl": {
+      "type": "string",
+      "default": "#"
+    },
+    "variant": {
+      "type": "string",
+      "default": "default"
+    }
+  },
+  "supports": {
+    "anchor": true,
+    "html": false,
+    "color": false,
+    "spacing": false,
+    "typography": false
+  },
+  "style": "file:./component.css"
+}

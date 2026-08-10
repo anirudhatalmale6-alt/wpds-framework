@@ -1,10 +1,16 @@
 /**
  * FAQ — semantic tokens only.
  *
- * Built on native <details>/<summary>. That is a deliberate choice: it is keyboard
- * accessible, announced correctly by screen readers, works before any script runs,
- * and keeps the framework's zero-front-end-JavaScript property. A hand-rolled
- * accordion would need ARIA, focus management and a script to do worse.
+ * Built on native <details>/<summary>: keyboard accessible, announced correctly by
+ * screen readers, works before any script runs, and keeps the framework's
+ * zero-front-end-JavaScript property. A hand-rolled accordion would need ARIA, focus
+ * management and a script to do worse.
+ *
+ * The disclosure marker is drawn in CSS rather than composed from the Icon component.
+ * That is a deliberate reversal of the 0.4.0 decision: the marker is decorative
+ * chrome with a fixed appearance, so resolving it through the live icon registry
+ * bought nothing and made the whole component dynamic for it. See
+ * docs/STATIC-VS-DYNAMIC.md.
  */
 
 .wpds-faq {
@@ -31,26 +37,35 @@
 	list-style: none;
 }
 
-/* Hide the default disclosure triangle; the Icon takes its place. */
+/* Hide the default disclosure triangle; the caret below takes its place. */
 .wpds-faq__question::-webkit-details-marker { display: none; }
+
+/* The caret: two borders on an empty box, rotated. No markup, no registry lookup. */
+.wpds-faq__question::after {
+	content: "";
+	flex: 0 0 auto;
+	width: 0.45em;
+	height: 0.45em;
+	margin-inline-end: 0.2em;
+	border-right: 2px solid currentColor;
+	border-bottom: 2px solid currentColor;
+	transform: translateY(-0.15em) rotate(45deg);
+	transition: transform .2s ease;
+}
+
+.wpds-faq__item[open] .wpds-faq__question::after {
+	transform: translateY(0.1em) rotate(-135deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.wpds-faq__question::after { transition: none; }
+}
 
 .wpds-faq__answer {
 	padding-block-end: var(--wpds-space-row-y);
 	font-size: var(--wpds-font-size-body);
 	line-height: 1.6;
 	margin: 0;
-}
-
-.wpds-faq__item .wpds-icon {
-	transition: transform .2s ease;
-}
-
-.wpds-faq__item[open] .wpds-icon {
-	transform: rotate(180deg);
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.wpds-faq__item .wpds-icon { transition: none; }
 }
 
 .wpds-faq--bordered {

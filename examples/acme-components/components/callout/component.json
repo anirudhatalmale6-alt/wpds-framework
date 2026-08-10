@@ -1,0 +1,79 @@
+{
+  "$schema": "https://wpds.dev/schema/component/1.0.json",
+  "name": "acme/callout",
+  "title": "Callout",
+  "version": "1.0.0",
+  "render": "dynamic",
+  "category": "acme-blocks",
+  "requires": {
+    "wpds": ">=0.5.0"
+  },
+  "uses": [
+    "wpds/button"
+  ],
+  "content": {
+    "icon": {
+      "type": "string",
+      "control": "icon",
+      "default": "zap"
+    },
+    "heading": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "text": {
+      "type": "string",
+      "control": "textarea",
+      "default": ""
+    },
+    "buttonText": {
+      "type": "string",
+      "control": "text",
+      "default": ""
+    },
+    "buttonUrl": {
+      "type": "string",
+      "control": "url",
+      "default": "#"
+    }
+  },
+  "structure": {
+    "variant": {
+      "type": "enum",
+      "options": [
+        "default",
+        "warning",
+        "danger"
+      ],
+      "default": "default"
+    }
+  },
+  "design": {
+    "tokens": [
+      "--wpds-acme-callout-accent",
+      "--wpds-acme-callout-surface",
+      "--wpds-color-text",
+      "--wpds-font-body",
+      "--wpds-font-heading",
+      "--wpds-font-size-body",
+      "--wpds-font-size-title",
+      "--wpds-icon-size-sm",
+      "--wpds-radius-card",
+      "--wpds-space-card",
+      "--wpds-space-stack"
+    ],
+    "providesTokens": [],
+    "instanceOverrides": []
+  },
+  "behavior": {
+    "interactions": [],
+    "reducedMotion": true
+  },
+  "supports": {
+    "anchor": true
+  },
+  "a11y": {
+    "role": "note"
+  }
+}

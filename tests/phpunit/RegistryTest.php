@@ -188,9 +188,9 @@ class RegistryTest extends TestCase {
 
 		$this->assertSame( '', $registry->get( 'fixture/chain-middle' )['handle'], 'Fixture precondition: middle ships no CSS.' );
 
-		$deps = wp_styles()->registered['wpds-chain-top-style']->deps;
+		$deps = wp_styles()->registered['fixture-chain-top-style']->deps;
 		$this->assertContains(
-			'wpds-chain-leaf-style',
+			'fixture-chain-leaf-style',
 			$deps,
 			'A dependency without CSS broke the chain — this is the 0.2.1 under-loading defect returning.'
 		);

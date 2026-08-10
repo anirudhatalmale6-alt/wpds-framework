@@ -3,14 +3,11 @@
   "name": "wpds/faq",
   "title": "FAQ",
   "version": "1.0.0",
-  "render": "dynamic",
+  "render": "static",
   "category": "wpds-cards",
   "requires": {
     "wpds": ">=0.4.0"
   },
-  "uses": [
-    "wpds/icon"
-  ],
   "content": {
     "items": {
       "type": "array",

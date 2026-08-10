@@ -1,0 +1,19 @@
+{
+  "component": "acme/callout",
+  "base": ".acme-callout",
+  "variants": {
+    "default": {},
+    "warning": {
+      "tokens": {
+        "--wpds-acme-callout-surface": "var(--wpds-color-warning-soft)",
+        "--wpds-acme-callout-accent": "var(--wpds-color-warning)"
+      }
+    },
+    "danger": {
+      "tokens": {
+        "--wpds-acme-callout-surface": "var(--wpds-color-danger-soft)",
+        "--wpds-acme-callout-accent": "var(--wpds-color-danger)"
+      }
+    }
+  }
+}

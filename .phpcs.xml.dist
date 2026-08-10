@@ -69,6 +69,9 @@
 	</rule>
 	<rule ref="Generic.Files.OneObjectStructurePerFile">
 		<exclude-pattern>tests/*</exclude-pattern>
+		<!-- The CLI WordPress shim defines the handful of stand-in classes the tools
+		     need; splitting them across files would obscure that they are one shim. -->
+		<exclude-pattern>bin/wp-shim.php</exclude-pattern>
 	</rule>
 	<rule ref="Universal.Files.SeparateFunctionsFromOO">
 		<exclude-pattern>tests/*</exclude-pattern>
@@ -76,6 +79,9 @@
 	</rule>
 	<rule ref="Universal.NamingConventions.NoReservedKeywordParameterNames">
 		<exclude-pattern>tests/*</exclude-pattern>
+		<!-- The shim mirrors WordPress's own function signatures on purpose, including
+		     its parameter names. Renaming them would make it harder to compare. -->
+		<exclude-pattern>bin/wp-shim.php</exclude-pattern>
 	</rule>
 	<rule ref="WordPress.WP.AlternativeFunctions">
 		<exclude-pattern>tests/*</exclude-pattern>
@@ -83,6 +89,9 @@
 	</rule>
 	<rule ref="WordPress.PHP.DiscouragedPHPFunctions">
 		<exclude-pattern>bin/*</exclude-pattern>
+		<!-- GeneratorTest runs the generator as a real subprocess on purpose: testing it
+		     in-process would not exercise the CLI surface developers actually use. -->
+		<exclude-pattern>tests/phpunit/GeneratorTest.php</exclude-pattern>
 	</rule>
 	<rule ref="Squiz.Commenting.FileComment">
 		<exclude-pattern>tests/fixtures/*</exclude-pattern>

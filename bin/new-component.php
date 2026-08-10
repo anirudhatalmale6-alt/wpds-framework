@@ -21,7 +21,7 @@
  */
 
 // The single WordPress shim layer, shared with the PHPUnit suite.
-require __DIR__ . '/../tests/bootstrap.php';
+require __DIR__ . '/wp-shim.php';
 
 /**
  * Parse `--key=value` and `--flag` arguments.
@@ -87,7 +87,8 @@ if ( ! preg_match( WPDS\Component_API::NAME_PATTERN, $name ) ) {
 $slug    = substr( $name, strpos( $name, '/' ) + 1 );
 $label   = isset( $options['title'] ) && is_string( $options['title'] ) ? $options['title'] : wpds_scaffold_title( $slug );
 $dynamic = ! empty( $options['dynamic'] );
-$base    = 'wpds-' . $slug;
+$vendor  = substr( $name, 0, strpos( $name, '/' ) );
+$base    = WPDS\Registry::base_class( $name );
 
 $uses = array();
 if ( ! empty( $options['uses'] ) && is_string( $options['uses'] ) ) {
@@ -100,8 +101,22 @@ if ( ! empty( $options['uses'] ) && is_string( $options['uses'] ) ) {
 }
 
 $root = dirname( __DIR__ );
-$rel  = isset( $options['dir'] ) && is_string( $options['dir'] ) ? trim( $options['dir'], '/' ) : 'src/components';
-$dir  = "$root/$rel/$slug";
+
+/*
+ * --dir may be absolute or relative. Relative resolves against the framework root
+ * (convenient for first-party components); absolute lets a third-party plugin
+ * anywhere on disk be scaffolded. Only supporting the relative form meant the
+ * generator could only ever create components inside WPDS itself — which defeats
+ * the point of it being the documented way to build a component.
+ */
+$target = isset( $options['dir'] ) && is_string( $options['dir'] ) ? $options['dir'] : 'src/components';
+$rel    = $target;
+if ( 0 === strpos( $target, '/' ) ) {
+	$dir = untrailingslashit( $target ) . '/' . $slug;
+} else {
+	$rel = trim( $target, '/' );
+	$dir = "$root/$rel/$slug";
+}
 
 if ( is_dir( $dir ) ) {
 	fwrite( STDERR, "$dir already exists.\n" );
@@ -348,6 +363,21 @@ echo "     into block.json attributes (the conformance suite checks they agree).
 echo "  2. Write component.css using SEMANTIC tokens only, and list exactly those\n";
 echo "     tokens in design.tokens.\n";
 echo '  3. Build the editor UI in edit.js and the output in ' . ( $dynamic ? 'render.php' : 'save.js' ) . ".\n";
-echo "  4. php bin/lint.php && ./vendor/bin/phpunit && npm run build:all\n\n";
-echo "No registration step: src/components is discovered by the PHP registry and the\n";
-echo "editor bundle alike, so the component is live as soon as the files exist.\n";
+echo "  4. php bin/lint.php && ./vendor/bin/phpunit && npm run build:all\n\n";if ( 0 === strpos( $target, '/' ) ) {
+	/*
+	 * Scaffolded OUTSIDE the framework, so this is somebody else's plugin. Auto
+	 * discovery does not reach here — say so plainly, rather than let the developer
+	 * find out by wondering why nothing appears in the inserter.
+	 */
+	echo "\nThis component is outside the framework, so your plugin registers it:\n\n";
+	printf( "  add_action( 'plugins_loaded', function () {\n" );
+	printf( "      wpds_register_component( __DIR__ . '/%s/%s' );\n", basename( dirname( $dir ) ), $slug );
+	printf( "  } );\n" );
+	echo "\nYour plugin also enqueues its own editor script, and may register tokens of\n";
+	echo "its own through the `wpds/tokens` filter. Full walkthrough:\n";
+	echo "  docs/THIRD-PARTY-COMPONENT.md\n";
+	printf( "\nCheck it against the framework's own contract rules:\n  php bin/conformance.php --dir=%s\n", dirname( $dir ) );
+} else {
+	echo "\nNo registration step: src/components is discovered by the PHP registry and the\n";
+	echo "editor bundle alike, so the component is live as soon as the files exist.\n";
+}

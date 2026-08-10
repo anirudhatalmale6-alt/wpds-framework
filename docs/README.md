@@ -37,6 +37,7 @@ please report it.
 
 | Document | What it covers |
 |---|---|
+| [Build a Third-Party Component](THIRD-PARTY-COMPONENT.md) | The full walkthrough, from a clean checkout to an installable plugin |
 | [Extension API](EXTENSION-API.md) | Everything you can do from outside the plugin |
 | [Hooks](HOOKS.md) | All ten public hooks, with arguments, timing and examples |
 | [Public API](PUBLIC-API.md) | What is stable, and what is explicitly internal |

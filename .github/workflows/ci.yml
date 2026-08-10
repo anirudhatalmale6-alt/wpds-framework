@@ -65,6 +65,54 @@ jobs:
       - run: php bin/tokens-build.php
       - run: ./vendor/bin/phpunit
 
+  third-party:
+    name: Third-party conformance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: php bin/tokens-build.php
+      # The example plugin is checked with the SAME runner a third-party developer
+      # uses, against their own directory. If this breaks, the extension story is
+      # broken — which is worth failing the build for.
+      - name: Contract rules over the example third-party plugin
+        run: |
+          php bin/conformance.php \
+            --dir=examples/acme-components/components \
+            --bootstrap=examples/acme-components/conformance-bootstrap.php
+
+  package:
+    name: Shipped tools work from the ZIP
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - run: php bin/tokens-build.php
+      # 0.5.0 shipped a generator and a conformance runner that both fatalled from
+      # the plugin ZIP, because they required a file only the repository has. The
+      # tools are part of what a third-party developer installs, so "it works in the
+      # repo" is not the bar.
+      - name: Build the plugin package
+        run: |
+          mkdir -p /tmp/pkg/wpds-framework
+          rsync -a ./ /tmp/pkg/wpds-framework/ \
+            --exclude .git --exclude .github --exclude tests --exclude examples \
+            --exclude node_modules --exclude vendor
+      - name: Run the shipped conformance runner
+        working-directory: /tmp/pkg/wpds-framework
+        run: php bin/conformance.php --quiet
+      - name: Run the shipped generator, and check what it produced
+        working-directory: /tmp/pkg/wpds-framework
+        run: |
+          php bin/new-component.php acme/packaged --dir=/tmp/generated
+          php bin/conformance.php --dir=/tmp/generated
+
   wpds-lint:
     name: WPDS project lint
     runs-on: ubuntu-latest
@@ -137,7 +185,7 @@ jobs:
   ci:
     name: CI
     runs-on: ubuntu-latest
-    needs: [ php-lint, phpcs, phpunit, wpds-lint, js, e2e ]
+    needs: [ php-lint, phpcs, phpunit, wpds-lint, third-party, package, js, e2e ]
     if: always()
     steps:
       - name: Fail if any job failed

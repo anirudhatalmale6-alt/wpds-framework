@@ -1,0 +1,32 @@
+/**
+ * Stat — a third-party component, built entirely on the WPDS contract.
+ *
+ * Two of the tokens below (--wpds-acme-stat-value and --wpds-acme-stat-size) are
+ * defined by THIS plugin through the `wpds/tokens` filter, not by WPDS. The rest
+ * are WPDS semantic tokens. Nothing here is a raw design value, so a site that
+ * re-themes WPDS re-themes this component too.
+ */
+
+.acme-stat {
+	display: flex;
+	flex-direction: column;
+	gap: var(--wpds-space-stack);
+	font-family: var(--wpds-font-body);
+}
+
+.acme-stat__value {
+	font-family: var(--wpds-font-heading);
+	font-size: var(--wpds-acme-stat-size);
+	color: var(--wpds-acme-stat-value);
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.acme-stat__label {
+	font-size: var(--wpds-font-size-sm);
+	color: var(--wpds-color-muted);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+}
+
+.acme-stat--align-center { align-items: center; text-align: center; }

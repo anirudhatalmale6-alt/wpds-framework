@@ -18,16 +18,18 @@ edited and nothing re-saved.
 
 ## Status
 
-**v0.4.0 — component library.** WPDS Core and its public API are in a
-[stable phase](docs/STABILITY.md); the library is growing on top of them.
+**v0.5.0 — third-party extension validation.** WPDS Core and its public API are in a
+[stable phase](docs/STABILITY.md).
 
-14 components, built against the 0.3.0 contract without redesigning it. The public
-API did not grow at all in this release — see [Stability](docs/STABILITY.md) for
-what that claim is worth and the three additive changes that were needed.
+14 first-party components, plus a working [example plugin](examples/acme-components/)
+proving a developer who did not build WPDS can add components **without editing
+WPDS core** — with the framework's own contract rules checking their work. Full
+walkthrough: [Build a Third-Party Component](docs/THIRD-PARTY-COMPONENT.md).
 
 - **Documentation index:** [`docs/`](docs/README.md)
 - **Start here:** [Getting Started](docs/GETTING-STARTED.md) · [Stability](docs/STABILITY.md) · [Architecture](ARCHITECTURE.md)
 - **The library:** [Components](docs/COMPONENTS.md)
+- **Extend it:** [Build a Third-Party Component](docs/THIRD-PARTY-COMPONENT.md)
 - **Build something:** [Creating a Component](docs/CREATING-A-COMPONENT.md) · [Component Manifest](docs/COMPONENT-MANIFEST.md)
 - **Depend on it:** [Public API](docs/PUBLIC-API.md) · [Versioning](docs/VERSIONING.md) · [Hooks](docs/HOOKS.md)
 - **Evidence:** [Stabilisation Report](docs/STABILIZATION-REPORT.md) · [Testing](docs/TESTING.md) · [Performance](docs/PERFORMANCE.md) · [CSS Loading](docs/CSS-LOADING.md)
@@ -43,7 +45,7 @@ reference, options and the composition graph: [Components](docs/COMPONENTS.md).
 ## Install
 
 **From the ZIP** (no build step): WordPress → Plugins → Add New → Upload Plugin →
-`wpds-framework-0.4.0.zip` → Install Now → Activate. Requires WordPress 6.4+ and
+`wpds-framework-0.5.0.zip` → Install Now → Activate. Requires WordPress 6.4+ and
 PHP 7.4+.
 
 **From source:**
@@ -81,7 +83,8 @@ That is asserted on a real WordPress by
 php bin/lint-php.php     # syntax, every PHP file
 php bin/lint.php         # tokens, manifests, variants, CSS consistency
 ./vendor/bin/phpcs       # WordPress Coding Standards
-./vendor/bin/phpunit     # 323 unit tests, incl. the contract conformance suite
+./vendor/bin/phpunit     # unit suite, incl. the contract conformance suite
+php bin/conformance.php  # the contract, over any directory of components
 npm run lint:js
 npx playwright test      # 27 end-to-end tests, needs a running WordPress
 ```

@@ -151,9 +151,16 @@ dependency to buy nothing. Composition is for markup you would otherwise duplica
 | `align` | `start`, `center` |
 | `variant` | `default`, `elevated`, `minimal` |
 
-### FAQ → Icon
-Questions and answers on native `<details>`/`<summary>`. **Dynamic** (the chevron is
-a registry icon).
+### FAQ
+Questions and answers on native `<details>`/`<summary>`. **Static**, and composes
+nothing.
+
+It was dynamic in 0.4.0 — for a decorative chevron resolved from the icon registry.
+Re-examined under the strict rule, that did not hold: the chevron is fixed chrome
+named by a constant in the renderer, not content an author chose, and the same
+marker is drawn in CSS with no registry lookup. Paying a server render on every
+request for it failed the rule's spirit. Contrast Feature List and Pricing Card,
+where the icon name is stored **per item by the author**.
 
 Native disclosure is keyboard accessible, announced correctly by screen readers,
 works before any script runs, and keeps the zero-front-end-JavaScript property. A
@@ -174,9 +181,12 @@ Button ← Service Card
        ← Pricing Card → Badge, Feature List, Icon
 
 Icon   ← Feature List
-       ← FAQ
        ← Pricing Card
 ```
+
+Third-party components join the same graph. `acme/callout` in the example plugin
+declares `"uses": ["wpds/button"]`, and the framework wires its stylesheet exactly
+as it does for a first-party component.
 
 Ask the framework directly:
 
@@ -196,14 +206,18 @@ The second is the one to run before changing Button.
 
 | Dynamic | Why |
 |---|---|
-| Icon, Feature List, FAQ, Pricing Card, Service Card | All resolve icon **names** against the live registry at render time |
+| Icon, Feature List, Pricing Card, Service Card | All resolve icon **names**, chosen by the author and stored in the post, against the live registry at render time |
 
 | Static | Why |
 |---|---|
-| Button, Card, Container, Heading, Text, Badge, CTA, Hero, Testimonial | Output is fully determined by saved attributes |
+| Button, Card, Container, Heading, Text, Badge, CTA, Hero, Testimonial, FAQ | Output is fully determined by saved attributes |
 
 One rule, applied per component: *is the output fully determined by its saved
-attributes?* Nine of fourteen are. See
+attributes?* Ten of fourteen are.
+
+The test of the rule is whether replacing the registry would change something the
+**author chose**. For Feature List it would: they picked that icon per row. For FAQ
+it would not: the chevron is chrome. See
 [`STATIC-VS-DYNAMIC.md`](STATIC-VS-DYNAMIC.md).
 
 ---

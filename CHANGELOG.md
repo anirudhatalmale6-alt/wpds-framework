@@ -2,6 +2,81 @@
 
 All notable changes to WPDS are documented here. Format: Keep a Changelog; SemVer.
 
+## [0.5.0] — 2026-08-10 — Third-party extension validation
+
+The milestone that answers one question: **can a developer who did not build WPDS
+add a component without touching WPDS?** Yes — and building the proof found five
+genuine defects in the framework, all listed under *Fixed*.
+
+The proof is [`examples/acme-components/`](examples/acme-components/): a separate
+plugin with two components (one static, one dynamic), its own tokens, its own
+variants, its own inserter category, and composition against `wpds/button`. It edits
+no WPDS core file. Full walkthrough:
+[`docs/THIRD-PARTY-COMPONENT.md`](docs/THIRD-PARTY-COMPONENT.md).
+
+### Added
+- **`WPDS\Contract_Checker`** — the component contract as a reusable check, and
+  **`bin/conformance.php`**, a runner that applies it to ANY directory:
+  `php bin/conformance.php --dir=components --bootstrap=tokens.php`. Eleven rules,
+  the same ones WPDS applies to itself. A third-party developer never writes a
+  per-component contract test, and never edits WPDS's suite to be checked by it.
+- **`tests/phpunit/GeneratorTest.php`** — the generator is now part of the developer
+  API, so it is tested like one: file sets per rendering strategy, both strategies
+  producing the same contract, and the property everything rests on — its output
+  passes the contract checks **unmodified**.
+- **`tests/e2e/third-party.spec.js`** — 13 end-to-end tests against the example
+  plugin in a real WordPress, covering every acceptance criterion for the milestone.
+- **CI job for third-party conformance**, so a break in the extension story fails the
+  build.
+- `Registry::base_class()` and `Token_Engine::added_tokens()` are public API.
+
+### Changed
+- **FAQ is now STATIC.** Re-examined under the strict decision rule at the client's
+  request. Its only live dependency was a decorative chevron resolved from the icon
+  registry — a fixed marker, named by a constant in the renderer, not author-chosen
+  content. That does not justify a server render on every request, and the same
+  marker is drawn in CSS with no registry lookup. Contrast Feature List and Pricing
+  Card, where the icon name is stored **per item by the author**: replacing the
+  registry there changes content people chose, which is the real justification.
+  FAQ no longer composes `wpds/icon`.
+- The generator's closing message now depends on where it wrote: inside the
+  framework it says discovery is automatic, outside it prints the registration
+  snippet, because auto-discovery does not reach a third-party plugin.
+
+### Fixed — all five found by building and running the example, not by review
+- **The base CSS class was hardcoded to `wpds-`.** A third-party component named
+  `acme/callout` rendered as `.wpds-callout`: it squatted the framework's namespace,
+  and would collide with any future first-party component of that slug or with a
+  second vendor using it. Now derived from the vendor (`acme-callout`). First-party
+  classes are unchanged, so no saved content, theme override or documented class
+  name moves.
+- **`wpds/tokens` emitted nothing.** The documented way to add a token changed the
+  data and never reached the page, because `build/tokens.css` is generated from the
+  file at build time. A third-party component reading its own token silently got no
+  value at all. The engine now emits tokens added by filters, resolving
+  `{group.key}` references live exactly as the build does.
+- **The generator could only write inside the framework.** `--dir` was always
+  resolved against the WPDS root, so it could not scaffold anybody else's plugin —
+  which defeats the point of it being the documented way to build a component. It
+  now accepts an absolute path.
+- **The test-suite stub generated style handles in the wrong namespace.** It
+  hardcoded `wpds-{slug}-style` where WordPress generates `{namespace}-{slug}-style`,
+  which would have hidden the base-class defect above from the unit suite.
+- **The shipped CLI tools fatalled from the plugin ZIP.** `bin/new-component.php` and
+  `bin/conformance.php` required the PHPUnit bootstrap, which the ZIP does not
+  contain — so the generator and the conformance runner worked in the repository and
+  died for anybody who installed the plugin, which is precisely the audience this
+  milestone is for. The WordPress shim now lives in `bin/wp-shim.php` and ships, and
+  a CI job builds the package and runs both tools from it. Found by running the
+  artefact rather than the checkout.
+
+### Known limitations — documented, not worked around
+Recorded in [`docs/THIRD-PARTY-COMPONENT.md`](docs/THIRD-PARTY-COMPONENT.md):
+the framework cannot supply a third party's editor UI; third-party tokens live in
+the `--wpds-` namespace; tokens need registering twice to be seen by both WordPress
+and the CLI checker; the runner checks files rather than a running site; and
+`providesTokens` is not validated against descendants.
+
 ## [0.4.0] — 2026-08-09 — Component library
 
 The first library release. **The core did not change shape**: every component below

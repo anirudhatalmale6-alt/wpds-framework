@@ -14,7 +14,7 @@
  * second, partial copy here. The compilers this script drives are the real ones,
  * so they must see the same helpers the test suite gives them.
  */
-require __DIR__ . '/../tests/bootstrap.php';
+require __DIR__ . '/wp-shim.php';
 
 $root = dirname( __DIR__ );
 

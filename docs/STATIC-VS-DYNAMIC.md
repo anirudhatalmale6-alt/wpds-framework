@@ -52,6 +52,23 @@ depends on something the post does not contain".
 | **Card** | static | A container for inner blocks; nothing derived |
 | **Service Card** | dynamic | Resolves an icon **name** to SVG from a live registry |
 
+Ten of the fourteen shipped components are static. The full split is in
+[`COMPONENTS.md`](COMPONENTS.md).
+
+### The test that sharpens the rule
+
+FAQ was dynamic in 0.4.0 because it resolved a decorative chevron from the icon
+registry. That was wrong, and reverting it in 0.5.0 is worth recording, because the
+mistake is an easy one:
+
+> Does replacing the registry change something **the author chose**?
+
+For Feature List, yes — the author picked that icon, per row, and it is stored in
+the post. For FAQ, no: the chevron was named by a constant in the renderer, and the
+same marker can be drawn in CSS. "It touches a live registry" is not sufficient on
+its own; what matters is whether live state determines output the post does not
+already contain.
+
 ---
 
 ## Why Service Card is dynamic

@@ -112,7 +112,10 @@ test.describe( 'Third-party components', () => {
 
 		// Stat is fully determined by its saved attributes → static, so it saves markup.
 		// Callout resolves an icon name from the live registry → dynamic, saves nothing.
-		const { link } = await publishPageWithBlocks(
+		// Use the id the helper returns rather than parsing the permalink: a site with
+		// pretty permalinks has no `page_id` in the URL at all, which is how this
+		// passed locally and failed in CI.
+		const { id } = await publishPageWithBlocks(
 			page,
 			'WPDS E2E — 3P strategy',
 			[
@@ -121,13 +124,12 @@ test.describe( 'Third-party components', () => {
 			]
 		);
 
-		const content = await page.evaluate( async ( url ) => {
-			const id = new URL( url ).searchParams.get( 'page_id' );
+		const content = await page.evaluate( async ( postId ) => {
 			const post = await window.wp.apiFetch( {
-				path: `/wp/v2/pages/${ id }?context=edit`,
+				path: `/wp/v2/pages/${ postId }?context=edit`,
 			} );
 			return post.content.raw;
-		}, link );
+		}, id );
 
 		expect(
 			content,
@@ -327,16 +329,15 @@ test.describe( 'Third-party components', () => {
 
 		const readPost = async () => {
 			await page.goto( '/wp-admin/' );
-			return page.evaluate( async ( url ) => {
-				const id = new URL( url ).searchParams.get( 'page_id' );
+			return page.evaluate( async ( postId ) => {
 				const post = await window.wp.apiFetch( {
-					path: `/wp/v2/pages/${ id }?context=edit`,
+					path: `/wp/v2/pages/${ postId }?context=edit`,
 				} );
 				return {
 					modified: post.modified_gmt,
 					content: post.content.raw,
 				};
-			}, link );
+			}, id );
 		};
 
 		const before = await readPage();
